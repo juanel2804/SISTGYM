@@ -1,0 +1,255 @@
+<script>
+    const token = localStorage.getItem("token");
+
+    fetch("http://localhost:3000/miembros", {
+
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+
+    });
+</script>
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Control de Acceso
+    </title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- CSS -->
+    <link
+        rel="stylesheet"
+        href="css/acceso.css"
+    >
+    <script
+    src="js/theme-loader.js"
+    defer
+></script>
+
+</head>
+
+<body>
+
+    <!-- FONDO -->
+    <div class="bg-glow"></div>
+
+    <!-- CONTENEDOR -->
+    <div class="layout-acceso">
+
+        <!-- ============================= -->
+        <!-- PANEL IZQUIERDO -->
+        <!-- ============================= -->
+
+        <div class="panel-left">
+
+            <!-- ICONO SUPERIOR -->
+            <div class="top-icon">
+
+                ✋
+
+            </div>
+
+            <!-- TITULO -->
+            <h1>
+                CONTROL<br>
+                DE ACCESO
+            </h1>
+
+            <p class="subtexto">
+
+                Acerque tarjeta NFC
+
+            </p>
+
+            <!-- SCANNER -->
+            <div class="scanner-circle">
+
+                <div class="scanner-content">
+
+                    <div class="scanner-item">
+                        💳
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- STATUS -->
+            <div
+                class="status-box"
+                id="statusBox"
+            >
+
+                Esperando autenticación...
+
+            </div>
+
+            
+
+        </div>
+
+        <!-- ============================= -->
+        <!-- PANEL DERECHO -->
+        <!-- ============================= -->
+
+        <div class="panel-right">
+
+            <!-- MENSAJE -->
+            <div
+                id="mensajeAcceso"
+                class="mensaje-acceso autorizado d-none"
+            >
+
+                ✅ ACCESO AUTORIZADO
+
+            </div>
+
+            <!-- CARD -->
+            <div
+                class="miembro-card d-none"
+                id="miembroCard"
+            >
+
+                <!-- FOTO -->
+                <div class="foto-container">
+
+                    <img
+                        src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                        class="foto-miembro"
+                        id="fotoMiembro"
+                    >
+
+                </div>
+
+                <!-- INFO -->
+                <div class="info-container">
+
+                    <!-- NOMBRE -->
+                    <h2 id="nombreMiembro">
+
+                        MIEMBRO
+
+                    </h2>
+
+                    <!-- GRID -->
+                    <div class="info-grid">
+
+                        <!-- VENCE -->
+                        <div class="info-card">
+
+                            <div class="label">
+
+                                MEMBRESÍA VENCE
+
+                            </div>
+
+                            <div
+                                class="valor"
+                                id="fechaVencimiento"
+                            >
+
+                                -
+
+                            </div>
+
+                        </div>
+
+                        <!-- DIAS -->
+                        <div class="info-card">
+
+                            <div class="label">
+
+                                DÍAS RESTANTES
+
+                            </div>
+
+                            <div
+                                class="valor"
+                                id="diasRestantes"
+                            >
+
+                                -
+
+                            </div>
+
+                        </div>
+
+                        <!-- ESTADO -->
+                        <div class="info-card">
+
+                            <div class="label">
+
+                                ESTADO
+
+                            </div>
+
+                            <div
+                                id="estadoMembresia"
+                                class="estado-badge"
+                            >
+
+                                -
+
+                            </div>
+
+                        </div>
+
+                        <!-- ULTIMO -->
+                        <div class="info-card">
+
+                            <div class="label">
+
+                                ÚLTIMO ACCESO
+
+                            </div>
+
+                            <div
+                                class="valor"
+                                id="ultimoAcceso"
+                            >
+
+                                -
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- NFC INPUT -->
+    <input
+        type="text"
+        id="nfcInput"
+        autocomplete="off"
+    >
+
+    <!-- JS -->
+    <script src="js/acceso.js"></script>
+
+</body>
+
+</html>

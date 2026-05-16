@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Acceso Usuario
+    </title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- ESTILOS -->
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="css/acceso_usuario.css"
+    >
+
+    <!-- THEME -->
+    <script
+        src="js/theme-loader.js"
+        defer
+    ></script>
+
+</head>
+
+<body>
+
+    <!-- GLOW -->
+    <div class="bg-glow"></div>
+
+    <div class="login-wrapper">
+
+        <div class="login-card">
+
+            <!-- HEADER -->
+
+            <div class="login-header">
+
+                <div class="logo-circle">
+
+                    <img
+                        id="gymLogo"
+                        src="img/logo.png"
+                        alt="Logo"
+                    >
+
+                </div>
+
+                <h1 id="gymNombre">
+                    Gym System
+                </h1>
+
+                <p>
+                    Acceso de miembros
+                </p>
+
+            </div>
+
+            <!-- FORM -->
+
+            <div class="form-group">
+
+                <label>
+                    Usuario
+                </label>
+
+                <input
+                    type="text"
+                    id="usuario"
+                    class="form-control custom-input"
+                    placeholder="Ingresa tu usuario"
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Contraseña
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    class="form-control custom-input"
+                    placeholder="Ingresa tu contraseña"
+                >
+
+            </div>
+
+            <!-- BOTÓN -->
+
+            <button
+                id="btnLogin"
+                class="btn-login"
+            >
+                Ingresar
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- JS -->
+    <script src="js/acceso_usuario.js"></script>
+
+</body>
+
+</html>
