@@ -404,6 +404,69 @@ function mostrarMiembro(
     card.classList.remove(
         "d-none"
     );
+    // =============================
+// FOTO MIEMBRO
+// =============================
+
+const foto =
+    document.getElementById(
+        "fotoMiembro"
+    );
+// reiniciar SIEMPRE
+foto.src =
+    "img/avatars/avatar1.png";
+
+console.log(
+    "AVATAR:",
+    miembro.avatar
+);
+
+// =============================
+// TIENE AVATAR
+// =============================
+
+if (
+    miembro.avatar &&
+    miembro.avatar !== "null"
+) {
+
+    // =============================
+    // FOTO SUBIDA
+    // =============================
+
+    if (
+        miembro.avatar.includes(
+            "/uploads/"
+        )
+    ) {
+
+        foto.src =
+            `http://localhost:3000${miembro.avatar}`;
+
+    }
+
+    // =============================
+    // AVATAR DEFAULT
+    // =============================
+
+    else {
+
+        foto.src =
+            miembro.avatar;
+
+    }
+
+}
+
+// =============================
+// SIN AVATAR
+// =============================
+
+else {
+
+    foto.src ="";
+
+}
 
     // =============================
     // NOMBRE

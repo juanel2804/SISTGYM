@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Accesos</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <!-- ESTILOS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/menu.css">
+    <link rel="stylesheet" href="css/miembros.css">
+
+    <!-- TEMA -->
+    <script src="js/theme-loader.js" defer></script>
+
+</head>
+
+<body>
+
+    <div class="d-flex">
+
+        <!-- SIDEBAR -->
+        <div id="sidebar-container"></div>
+
+        <!-- CONTENIDO -->
+        <main class="content">
+
+            <!-- TITULO -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <h2 class="m-0">
+                    Historial de Accesos
+                </h2>
+
+            </div>
+
+            <!-- BUSCADOR -->
+            <div class="mb-4">
+
+                <input type="text" id="buscadorAccesos" class="form-control"
+                    placeholder="🔎 Buscar acceso por nombre, apellido o método...">
+
+            </div>
+
+            <!-- TABLA -->
+            <div class="table-container">
+
+                <table class="tabla-miembros">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Nombre</th>
+
+                            <th>Fecha Registro</th>
+
+                            <th>Fecha Vencimiento</th>
+
+                            <th>Fecha Entrada</th>
+
+                            <th>Hora Entrada</th>
+
+                            <th>Método</th>
+
+                            <th>Estado</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tablaAccesos">
+                        <!-- dinámico -->
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- GLOW -->
+    <div class="bg-glow"></div>
+<script src="js/config.js" defer></script>
+    <!-- Bootstrap -->
+    <script src="js/bootstrap.bundle.min.js" defer></script>
+    <!-- SIDEBAR -->
+    <script src="js/sidebar.js" defer></script>
+
+    <!-- JS -->
+    <script src="js/usuarios.js" defer></script>
+
+</body>
+
+</html>

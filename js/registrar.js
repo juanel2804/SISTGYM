@@ -1,3 +1,10 @@
+const token = localStorage.getItem("token");
+
+if (!token) {
+
+    window.location.href = "index.html";
+
+}
 console.log("JS registro cargado");
 
 let credentialBiometrica = null;
@@ -405,6 +412,52 @@ async function registrarMiembro(e) {
         );
 
     }
+    // =============================
+    // VALIDAR EDAD MINIMA
+    // =============================
+
+    if (fechaNacimiento) {
+
+        const hoy = new Date();
+
+        const nacimiento = new Date(fechaNacimiento);
+
+        let edad =
+            hoy.getFullYear() -
+            nacimiento.getFullYear();
+
+        const mes =
+            hoy.getMonth() -
+            nacimiento.getMonth();
+
+        if (
+            mes < 0 ||
+            (
+                mes === 0 &&
+                hoy.getDate() <
+                nacimiento.getDate()
+            )
+        ) {
+
+            edad--;
+
+        }
+
+        if (edad < 13) {
+
+            errores.push(
+                "Registro rechazado: el usuario debe tener mínimo 13 años"
+            );
+
+            document.getElementById(
+                "fechaNacimiento"
+            ).classList.add(
+                "input-error"
+            );
+
+        }
+
+    }
 
     if (
         email &&
@@ -508,25 +561,35 @@ async function registrarMiembro(e) {
 
     try {
 
-        const res =
-            await fetch(
-                "http://localhost:3000/miembros",
-                {
+        const token = localStorage.getItem("token");
 
-                    method: "POST",
+        if (!token) {
 
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify(
-                            datos
-                        )
-
-                }
+            mostrarError(
+                "• Sesión expirada. Inicia sesión nuevamente"
             );
+
+            return;
+        }
+
+        const res = await fetch(
+            `${window.API_URL}/miembros`,
+            {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    Authorization: `Bearer ${token}`
+
+                },
+
+                body: JSON.stringify(datos)
+
+            }
+        );
 
         console.log(
             "RESPUESTA:",

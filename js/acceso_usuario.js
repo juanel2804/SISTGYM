@@ -38,9 +38,10 @@ btnLogin.addEventListener(
                 !password
             ) {
 
-                alert(
-                    "Completa todos los campos"
-                );
+                showAlert(
+    "Completa todos los campos",
+    "warning"
+);
 
                 return;
 
@@ -86,41 +87,48 @@ btnLogin.addEventListener(
 
             if (!res.ok) {
 
-                alert(
-                    data.error ||
-                    "Error login"
-                );
+                showAlert(
+    data.error ||
+    "Error login",
+    "error"
+);
 
                 return;
 
             }
-
             // =============================
-            // GUARDAR TOKEN
-            // =============================
+// GUARDAR SESIÓN
+// =============================
 
-            localStorage.setItem(
-                "token_miembro",
-                data.token
-            );
+localStorage.setItem(
+    "miembro_logueado",
+    "true"
+);
+localStorage.setItem(
+    "miembro_id",
+    data.miembro.id
+);
+localStorage.setItem(
+    "miembro",
+    JSON.stringify(
+        data.miembro
+    )
+);
 
-            localStorage.setItem(
-                "miembro",
-                JSON.stringify(
-                    data.miembro
-                )
-            );
-            localStorage.setItem(
-                "usuario",
-                data.miembro.usuario
-            );
+            
 
             // =============================
             // REDIRECCIÓN
             // =============================
 
-            window.location.href =
-                "panel_usuario.html";
+            
+
+setTimeout(() => {
+
+    window.location.href =
+        "panel_usuario.html";
+
+}, 1800);
 
         } catch (error) {
 
@@ -129,9 +137,10 @@ btnLogin.addEventListener(
                 error
             );
 
-            alert(
-                "Error conexión servidor"
-            );
+            showAlert(
+    "Error conexión servidor",
+    "error"
+);
 
         }
 

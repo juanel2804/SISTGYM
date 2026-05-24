@@ -1,13 +1,27 @@
-const API = "http://localhost:3000"; // cambia a tu URL de Render si ya lo subiste
+const token =
+    localStorage.getItem("token");
+// cambia a tu URL de Render si ya lo subiste
 
 let grafica = null;
-
+let modoGrafica = "ingresos";
 // ==============================
 // CARGAR DATOS DEL DASHBOARD
 // ==============================
 async function cargarDashboard() {
     try {
-        const res = await fetch(`${API}/dashboard`);
+        const res = await fetch(
+    `${window.API_URL}/dashboard`,
+    {
+
+        headers: {
+
+            Authorization:
+                `Bearer ${token}`
+
+        }
+
+    }
+);
         const data = await res.json();
 
         document.getElementById("activos").textContent = data.activos;
@@ -30,145 +44,321 @@ async function cargarDashboard() {
 // CARGAR GRÁFICA ANUAL
 // ==============================
 async function cargarGrafica() {
+
     try {
-        const res = await fetch(`${API}/ingresos-anuales`);
+
+        let endpoint = "";
+        let labelGrafica = "";
+        let titulo = "";
+
+        // =========================
+        // MODO INGRESOS
+        // =========================
+        if (modoGrafica === "ingresos") {
+
+            endpoint = "/ingresos-anuales";
+            labelGrafica = "Ingresos por Mes";
+            titulo = "Comparación Ingresos (Anual)";
+
+        }
+
+        // =========================
+        // MODO ENTRADAS
+        // =========================
+        if (modoGrafica === "entradas") {
+
+            endpoint = "/accesos";
+
+            labelGrafica = "Entradas por Día";
+            titulo = "Total de Entradas por Día";
+
+        }
+
+        const res = await fetch(
+    `${window.API_URL}${endpoint}`,
+    {
+
+        headers: {
+
+            Authorization:
+                `Bearer ${token}`
+
+        }
+
+    }
+);
         const data = await res.json();
 
-        // Variables del tema
         const rootStyles = getComputedStyle(document.documentElement);
 
-        const colorPrimario = rootStyles.getPropertyValue("--color-primario").trim();
-        const colorAcento = rootStyles.getPropertyValue("--color-acento").trim();
-        const colorTexto = rootStyles.getPropertyValue("--color-texto").trim();
-        const colorTextoSecundario = rootStyles.getPropertyValue("--color-texto-secundario").trim();
+        const colorPrimario =
+            rootStyles.getPropertyValue("--color-primario").trim();
 
-        // Datos backend
-        const labels = data.map(d => d.mes);
-        const valores = data.map(d => d.total);
+        const colorAcento =
+            rootStyles.getPropertyValue("--color-acento").trim();
 
+        const colorTexto =
+            rootStyles.getPropertyValue("--color-texto").trim();
+
+        // =========================
+        // VARIABLES
+        // =========================
+        let labels = [];
+        let valores = [];
+
+        // =========================
+        // INGRESOS
+        // =========================
+        if (modoGrafica === "ingresos") {
+
+            labels = data.map(d => d.mes);
+            valores = data.map(d => d.total);
+
+        }
+
+        // =========================
+        // ACCESOS POR DÍA
+        // =========================
+        if (modoGrafica === "entradas") {
+
+            const conteo = {};
+
+            data.forEach(a => {
+
+                if (!a.fecha) return;
+
+                const fecha = new Date(a.fecha);
+
+                const dia =
+                    String(fecha.getDate()).padStart(2, "0");
+
+                conteo[dia] = (conteo[dia] || 0) + 1;
+
+            });
+
+            labels = Object.keys(conteo);
+            valores = Object.values(conteo);
+
+        }
+
+        // =========================
+        // TÍTULO
+        // =========================
+        document.getElementById("tituloGrafica").textContent = titulo;
+
+        // =========================
+        // DESTRUIR ANTERIOR
+        // =========================
         if (grafica) {
             grafica.destroy();
         }
 
+        // =========================
+        // CREAR GRÁFICA
+        // =========================
         grafica = new Chart(document.getElementById("grafica"), {
+
             type: "line",
+
             data: {
+
                 labels,
+
                 datasets: [{
-                    label: "Ingresos por Mes",
+
+                    label: labelGrafica,
+
                     data: valores,
+
                     borderColor: colorPrimario,
                     backgroundColor: colorAcento,
                     pointBackgroundColor: colorPrimario,
+
                     pointRadius: 5,
                     borderWidth: 3,
                     tension: 0.4,
                     fill: true
+
                 }]
+
             },
+
             options: {
+
                 responsive: true,
+
                 plugins: {
+
                     legend: {
+
                         labels: {
                             color: colorTexto
                         }
+
                     }
+
                 },
+
                 scales: {
+
                     x: {
+
                         ticks: {
                             color: colorTexto
                         },
+
                         grid: {
-                            color: "rgba(0,0,0,0.05)"
+                            color: "rgba(255,255,255,0.05)"
                         }
+
                     },
+
                     y: {
+
+                        beginAtZero: true,
+
                         ticks: {
                             color: colorTexto
                         },
+
                         grid: {
-                            color: "rgba(0,0,0,0.05)"
+                            color: "rgba(255,255,255,0.05)"
                         }
+
                     }
+
                 }
+
             }
+
         });
 
     } catch (error) {
-        console.error("Error cargando gráfica:", error);
-    }
-}
 
+        console.error("Error cargando gráfica:", error);
+
+    }
+
+}
 // ==============================
-// CARGAR ÚLTIMOS ACCESOS
+// CARGAR ACCESOS DEL DÍA ACTUAL
 // ==============================
 async function cargarAccesos() {
+
     try {
-        const res = await fetch(`${API}/accesos`);
+
+        const res = await fetch(
+    `${window.API_URL}/accesos`,
+    {
+
+        headers: {
+
+            Authorization:
+                `Bearer ${token}`
+
+        }
+
+    }
+);
         const data = await res.json();
 
         const lista = document.getElementById("listaAccesos");
         lista.innerHTML = "";
 
-        data.forEach(a => {
+        // FECHA LOCAL DE HOY
+const hoy = new Date();
 
-            let fechaFormateada = "Sin fecha";
-            let horaFormateada = "--:--";
+const diaHoy =
+    hoy.getFullYear() + "-" +
+    String(hoy.getMonth() + 1).padStart(2, "0") + "-" +
+    String(hoy.getDate()).padStart(2, "0");
 
-            if (a.hora_entrada) {
+        // FILTRAR SOLO LOS DEL DÍA
+        const accesosHoy = data.filter(a => {
 
-                const fecha = new Date(a.hora_entrada);
+            if (!a.fecha) return false;
 
-                if (!isNaN(fecha)) {
+const fechaAcceso = new Date(a.fecha);
 
-                    fechaFormateada = fecha.toLocaleDateString("es-MX", {
+            if (isNaN(fechaAcceso)) return false;
 
-                        day: "2-digit",
-                        month: "short"
+            const fechaFormateada =
+    fechaAcceso.getFullYear() + "-" +
+    String(fechaAcceso.getMonth() + 1).padStart(2, "0") + "-" +
+    String(fechaAcceso.getDate()).padStart(2, "0");
 
-                    });
+return fechaFormateada === diaHoy;
 
-                    horaFormateada = fecha.toLocaleTimeString("es-MX", {
+        });
 
-                        hour: "2-digit",
-                        minute: "2-digit"
+        // ORDENAR MÁS RECIENTES ARRIBA
+        accesosHoy.sort((a, b) =>
+            new Date(b.fecha) - new Date(a.fecha)
+        );
 
-                    });
+        // SI NO HAY ACCESOS
+        if (accesosHoy.length === 0) {
 
-                }
+            lista.innerHTML = `
 
-            }
+                <li class="acceso-item">
+                    <div class="acceso-nombre">
+                        No hay accesos hoy
+                    </div>
+                </li>
+
+            `;
+
+            return;
+        }
+
+        // MOSTRAR ACCESOS
+        accesosHoy.forEach(a => {
+
+            const fecha = new Date(a.fecha);
+
+            const fechaTexto = fecha.toLocaleDateString("es-MX", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+
+            const horaTexto = fecha.toLocaleTimeString("es-MX", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            });
 
             lista.innerHTML += `
 
-        <li class="acceso-item">
+                <li class="acceso-item">
 
-            <div class="acceso-nombre">
-                ${a.nombre}
-            </div>
+                    <div class="acceso-nombre">
+                        ${a.nombre}
+                    </div>
 
-            <div class="acceso-info">
+                    <div class="acceso-info">
 
-                <span class="acceso-fecha">
-                    ${fechaFormateada}
-                </span>
+                        
 
-                <span class="acceso-hora">
-                    ${horaFormateada}
-                </span>
+                        <span class="acceso-hora">
+                            ${horaTexto}
+                        </span>
 
-            </div>
+                    </div>
 
-        </li>
+                </li>
 
-    `;
+            `;
+
         });
 
     } catch (error) {
+
         console.error("Error cargando accesos:", error);
+
     }
+
 }
 
 // ==============================
@@ -193,4 +383,51 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarGrafica();
     cargarAccesos();
     observarCambiosTema();
+    // ==============================
+// BOTÓN INGRESOS
+// ==============================
+document.getElementById("btnIngresos")
+.addEventListener("click", () => {
+
+    modoGrafica = "ingresos";
+
+    document.getElementById("btnIngresos")
+        .classList.add("btn-primary");
+
+    document.getElementById("btnIngresos")
+        .classList.remove("btn-outline-light");
+
+    document.getElementById("btnEntradas")
+        .classList.add("btn-outline-light");
+
+    document.getElementById("btnEntradas")
+        .classList.remove("btn-primary");
+
+    cargarGrafica();
+
+});
+
+// ==============================
+// BOTÓN ENTRADAS
+// ==============================
+document.getElementById("btnEntradas")
+.addEventListener("click", () => {
+
+    modoGrafica = "entradas";
+
+    document.getElementById("btnEntradas")
+        .classList.add("btn-primary");
+
+    document.getElementById("btnEntradas")
+        .classList.remove("btn-outline-light");
+
+    document.getElementById("btnIngresos")
+        .classList.add("btn-outline-light");
+
+    document.getElementById("btnIngresos")
+        .classList.remove("btn-primary");
+
+    cargarGrafica();
+
+});
 });

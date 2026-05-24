@@ -9,6 +9,8 @@ const { Pool } = require("pg");
 const cors = require("cors");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
 require("dotenv").config();
 
 // =============================
@@ -27,21 +29,48 @@ process.on("unhandledRejection", (err) => {
 // =============================
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+app.use(
+    helmet({
+        contentSecurityPolicy: false,
+        crossOriginEmbedderPolicy: false
+    })
+);
 
+app.use(cors());
+
+app.use(express.json());
+// ==========================
+// 🌐 SERVIR FRONTEND
+// ==========================
+app.use(
+  express.static(
+    path.join(
+      __dirname,
+      "../"
+    )
+  )
+);
 
 // =============================
 // 📁 CARPETA UPLOADS
 // =============================
-const uploadsPath = path.join(__dirname, "uploads");
+const uploadsPath = path.join(
+  __dirname,
+  "uploads",
+  "avatars"
+);
 
 if (!fs.existsSync(uploadsPath)) {
   fs.mkdirSync(uploadsPath);
 }
 
 // Servir archivos estáticos
-app.use("/uploads", express.static(uploadsPath));
+app.use(
+  "/uploads",
+  express.static(
+    path.join(__dirname, "uploads")
+  )
+);
 
 // =============================
 // 📤 CONFIGURAR MULTER
@@ -76,7 +105,71 @@ const fileFilter = (req, file, cb) => {
     cb(new Error("Solo se permiten imágenes (jpg, jpeg, png, webp)"));
   }
 };
+// =============================
+// 📁 STORAGE CONFIG
+// =============================
+const configStorage =
+  multer.diskStorage({
 
+    destination:
+      function (req, file, cb) {
+
+        cb(
+          null,
+          path.join(
+            __dirname,
+            "uploads"
+          )
+        );
+
+      },
+
+    filename:
+      function (req, file, cb) {
+
+        const uniqueSuffix =
+          Date.now() +
+          "-" +
+          Math.round(
+            Math.random() * 1E9
+          );
+
+        cb(
+
+          null,
+
+          file.fieldname +
+          "-" +
+          uniqueSuffix +
+          path.extname(
+            file.originalname
+          )
+
+        );
+
+      }
+
+  });
+
+// =============================
+// 📤 UPLOAD CONFIG
+// =============================
+const uploadConfig =
+  multer({
+
+    storage:
+      configStorage,
+
+    limits: {
+
+      fileSize:
+        5 * 1024 * 1024
+
+    },
+
+    fileFilter
+
+  });
 const upload = multer({
   storage,
   limits: {
@@ -89,20 +182,41 @@ const upload = multer({
 // 🔌 CONEXIÓN A POSTGRES
 // =============================
 const pool = new Pool({
-  host: "dpg-d7btsvadbo4c73f0m00g-a.oregon-postgres.render.com",
-  user: "gym_db_em23_user",
-  password: "1xxxzhr1RZgklPvpMXgl3yTvzgSXq5LI",
-  database: "gym_db_em23",
-  port: 5432,
+
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: process.env.DB_PORT,
+
   ssl: {
     rejectUnauthorized: false
   },
-  keepAlive: true
+
+  keepAlive: true,
+
+  max: 20,
+
+  idleTimeoutMillis: 30000,
+
+  connectionTimeoutMillis: 10000
+
 });
+pool.connect()
+  .then(() => {
+    console.log("🔥 PostgreSQL conectado");
+  })
+  .catch(err => {
+    console.error("❌ Error PostgreSQL:", err);
+  });
 
 pool.on("error", (err) => {
   console.error("Error en PostgreSQL:", err);
 });
+
+pool.query(`
+  SET TIME ZONE 'America/Mexico_City'
+`);
 
 // =============================
 // 🏠 RUTA BASE
@@ -311,37 +425,6 @@ app.post(
       }
 
       // =============================
-      // TOKEN
-      // =============================
-
-      const token =
-        jwt.sign(
-
-          {
-
-            id:
-              miembro.id,
-
-            usuario:
-              miembro.usuario,
-
-            tipo:
-              "miembro"
-
-          },
-
-          process.env.JWT_SECRET || "GYM_SECRET",
-
-          {
-
-            expiresIn:
-              "7d"
-
-          }
-
-        );
-
-      // =============================
       // RESPUESTA
       // =============================
 
@@ -349,18 +432,13 @@ app.post(
 
         ok: true,
 
-        token,
-
         miembro: {
 
           id:
             miembro.id,
 
           nombres:
-            miembro.nombres,
-
-          usuario:
-            miembro.usuario
+            miembro.nombres
 
         }
 
@@ -427,6 +505,21 @@ function verificarToken(req, res, next) {
   }
 
 }
+app.get(
+  "/auth/validar",
+  verificarToken,
+  (req, res) => {
+
+    res.json({
+
+      ok: true,
+
+      usuario: req.usuario
+
+    });
+
+  }
+);
 
 // =============================
 // 👤 PERFIL MIEMBRO
@@ -434,7 +527,6 @@ function verificarToken(req, res, next) {
 
 app.get(
   "/miembro/perfil",
-  verificarToken,
   async (req, res) => {
 
     try {
@@ -444,7 +536,7 @@ app.get(
       // =============================
 
       const miembroId =
-        req.usuario.id;
+    req.query.id;
 
       // =============================
       // CONSULTAR MIEMBRO
@@ -462,6 +554,7 @@ app.get(
             email,
             telefono,
             usuario,
+            avatar,
             fecha_registro,
             fecha_vencimiento
 
@@ -599,7 +692,11 @@ app.get("/miembros", verificarToken, async (req, res) => {
 // =============================
 // 👥 OBTENER UN MIEMBRO
 // =============================
-app.get("/miembros/:id", async (req, res) => {
+app.get(
+  "/miembros/:id",
+  verificarToken,
+  verificarRol("admin", "recepcion"),
+  async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -623,7 +720,11 @@ app.get("/miembros/:id", async (req, res) => {
 // ➕ REGISTRAR MIEMBRO
 // =============================
 
-app.post("/miembros", async (req, res) => {
+app.post(
+  "/miembros",
+  verificarToken,
+  verificarRol("admin"),
+  async (req, res) => {
 
   try {
 
@@ -851,68 +952,233 @@ app.post("/miembros", async (req, res) => {
 // =============================
 // ➕ ELIMINAR MIEMBRO
 // =============================
-app.delete("/miembros/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
+app.delete(
+  "/miembros/:id",
+  verificarToken,
+  verificarRol("admin"),
+  async (req, res) => {
 
-    const result = await pool.query(
-      "DELETE FROM miembros WHERE id = $1 RETURNING *",
-      [id]
-    );
+    try {
 
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Miembro no encontrado" });
+      const { id } = req.params;
+
+      // =============================
+      // ELIMINAR ACCESOS
+      // =============================
+      await pool.query(
+        `
+        DELETE FROM accesos
+        WHERE miembro_id = $1
+        `,
+        [id]
+      );
+
+      // =============================
+      // ELIMINAR PAGOS
+      // =============================
+      await pool.query(
+        `
+        DELETE FROM pagos
+        WHERE miembro_id = $1
+        `,
+        [id]
+      );
+
+      // =============================
+      // ELIMINAR MIEMBRO
+      // =============================
+      const result = await pool.query(
+        `
+        DELETE FROM miembros
+        WHERE id = $1
+        RETURNING *
+        `,
+        [id]
+      );
+
+      // NO EXISTE
+      if (result.rows.length === 0) {
+
+        return res.status(404).json({
+          error: "Miembro no encontrado"
+        });
+
+      }
+
+      // RESPUESTA
+      res.json({
+
+        ok: true,
+
+        mensaje:
+          "Miembro eliminado correctamente"
+
+      });
+
+    } catch (error) {
+
+      console.error(
+        "ERROR DELETE /miembros:",
+        error
+      );
+
+      res.status(500).json({
+
+        error:
+          error.message
+
+      });
+
     }
 
-    res.json({
-      ok: true,
-      mensaje: "Miembro eliminado correctamente"
-    });
-
-  } catch (error) {
-    console.error("Error en DELETE /miembros/:id:", error);
-    res.status(500).json({ error: "Error eliminando miembro" });
   }
-});
-
+);
 // =============================
 // ✏️ ACTUALIZAR MIEMBRO
 // =============================
-app.put("/miembros/:id", async (req, res) => {
+app.put(
+  "/miembros/:id",
+  verificarToken,
+  verificarRol("admin", "recepcion"),
+  async (req, res) => {
+
   try {
-    const { id } = req.params;
-    const { nombres, apellidos, email, telefono } = req.body;
 
-    const result = await pool.query(
-      `UPDATE miembros
-       SET nombres = $1,
-           apellidos = $2,
-           email = $3,
-           telefono = $4
-       WHERE id = $5
-       RETURNING *`,
-      [nombres, apellidos, email, telefono, id]
-    );
+    const { id } =
+      req.params;
 
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Miembro no encontrado" });
+    const {
+
+      nombres,
+      apellidos,
+      email,
+      telefono,
+      fecha_vencimiento,
+      nfc_uid
+
+    } = req.body;
+
+    // =============================
+    // VALIDAR NFC DUPLICADO
+    // =============================
+
+    if (nfc_uid) {
+
+      const existe =
+        await pool.query(
+
+          `
+          SELECT id
+          FROM miembros
+          WHERE nfc_uid = $1
+          AND id != $2
+          LIMIT 1
+          `,
+
+          [
+            nfc_uid,
+            id
+          ]
+
+        );
+
+      if (
+        existe.rows.length > 0
+      ) {
+
+        return res.status(409).json({
+
+          error:
+            "La tarjeta NFC ya está ocupada"
+
+        });
+
+      }
+
     }
 
-    res.json(result.rows[0]);
+    // =============================
+    // ACTUALIZAR
+    // =============================
+
+    const result =
+      await pool.query(
+
+        `
+        UPDATE miembros
+        SET
+
+          nombres = $1,
+          apellidos = $2,
+          email = $3,
+          telefono = $4,
+          fecha_vencimiento = $5,
+          nfc_uid = $6
+
+        WHERE id = $7
+
+        RETURNING *
+        `,
+
+        [
+
+          nombres,
+          apellidos,
+          email,
+          telefono,
+          fecha_vencimiento,
+          nfc_uid,
+          id
+
+        ]
+
+      );
+
+    // NO EXISTE
+    if (
+      result.rows.length === 0
+    ) {
+
+      return res.status(404).json({
+
+        error:
+          "Miembro no encontrado"
+
+      });
+
+    }
+
+    res.json(
+      result.rows[0]
+    );
 
   } catch (error) {
-    console.error("ERROR PUT /miembros:", error);
-    res.status(500).json({ error: "Error al actualizar miembro" });
+
+    console.error(
+      "ERROR PUT /miembros:",
+      error
+    );
+
+    res.status(500).json({
+
+      error:
+        error.message
+
+    });
+
   }
+
 });
 
 
 // =============================
-// 📶 ASIGNAR NFC
+// 📶 VALIDAR NFC
 // =============================
 
-app.put(
-  "/miembros/:id/nfc",
+app.post(
+  "/miembros/:id/validar-nfc",
+  verificarToken,
+  verificarRol("admin", "recepcion"),
   async (req, res) => {
 
     try {
@@ -923,26 +1189,162 @@ app.put(
       const { nfc_uid } =
         req.body;
 
+      // VALIDAR VACÍO
+      if (!nfc_uid) {
+
+        return res.status(400).json({
+
+          error:
+            "NFC requerido"
+
+        });
+
+      }
+
+      // BUSCAR NFC DUPLICADO
+      const existe =
+        await pool.query(
+
+          `
+          SELECT id
+          FROM miembros
+          WHERE nfc_uid = $1
+          AND id != $2
+          LIMIT 1
+          `,
+
+          [
+            nfc_uid,
+            id
+          ]
+
+        );
+
+      // YA EXISTE
+      if (
+        existe.rows.length > 0
+      ) {
+
+        return res.status(409).json({
+
+          error:
+            "La tarjeta NFC ya está ocupada"
+
+        });
+
+      }
+
+      // TODO OK
+      res.json({
+
+        ok: true
+
+      });
+
+    } catch (err) {
+
+      console.error(
+        "ERROR VALIDAR NFC:",
+        err
+      );
+
+      res.status(500).json({
+
+        error:
+          err.message
+
+      });
+
+    }
+
+  }
+);
+app.put(
+  "/miembros/:id/nfc",
+  verificarToken,
+  verificarRol("admin", "recepcion"),
+  async (req, res) => {
+
+    try {
+
+      const { id } =
+        req.params;
+
+      const { nfc_uid } =
+        req.body;
+
+      // VALIDAR NFC
       if (!nfc_uid) {
 
         return res.status(400).json({
           error: "NFC requerido"
         });
+
       }
 
-      await pool.query(`
+      // =============================
+      // VALIDAR NFC DUPLICADO
+      // =============================
+
+      const existe =
+        await pool.query(
+
+          `
+          SELECT id
+          FROM miembros
+          WHERE nfc_uid = $1
+          AND id != $2
+          LIMIT 1
+          `,
+
+          [
+            nfc_uid,
+            id
+          ]
+
+        );
+
+      // YA EXISTE
+      if (
+        existe.rows.length > 0
+      ) {
+
+        return res.status(409).json({
+
+          error:
+            "La tarjeta NFC ya está ocupada"
+
+        });
+
+      }
+
+      // =============================
+      // ACTUALIZAR NFC
+      // =============================
+
+      await pool.query(
+
+        `
         UPDATE miembros
         SET nfc_uid = $1
         WHERE id = $2
-      `, [
-        nfc_uid,
-        id
-      ]);
+        `,
 
+        [
+          nfc_uid,
+          id
+        ]
+
+      );
+
+      // RESPUESTA
       res.json({
+
         ok: true,
+
         mensaje:
-          "NFC asignado"
+          "NFC asignado correctamente"
+
       });
 
     } catch (err) {
@@ -953,16 +1355,25 @@ app.put(
       );
 
       res.status(500).json({
-        error: err.message
+
+        error:
+          err.message
+
       });
+
     }
+
   }
 );
 
 // =============================
 // 💰 REGISTRAR PAGO
 // =============================
-app.post("/pagos", async (req, res) => {
+app.post(
+  "/pagos",
+  verificarToken,
+  verificarRol("admin"),
+  async (req, res) => {
   try {
     const { miembro_id, tipo } = req.body;
 
@@ -1031,7 +1442,10 @@ app.post("/pagos", async (req, res) => {
 // =============================
 // 📊 DASHBOARD
 // =============================
-app.get("/dashboard", async (req, res) => {
+app.get(
+  "/dashboard",
+  verificarToken,
+  async (req, res) => {
   try {
 
     const activos = await pool.query(`
@@ -1083,7 +1497,10 @@ app.get("/dashboard", async (req, res) => {
 // =============================
 // 📈 INGRESOS ANUALES
 // =============================
-app.get("/ingresos-anuales", async (req, res) => {
+app.get(
+  "/ingresos-anuales",
+  verificarToken,
+  async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT 
@@ -1112,7 +1529,10 @@ app.get("/ingresos-anuales", async (req, res) => {
 // 🚪 ÚLTIMOS ACCESOS
 // =============================
 
-app.get("/accesos", async (req, res) => {
+app.get(
+  "/accesos",
+  verificarToken,
+  async (req, res) => {
 
   try {
 
@@ -1126,6 +1546,8 @@ app.get("/accesos", async (req, res) => {
         a.acceso_permitido,
         a.observaciones,
         a.dispositivo,
+         m.fecha_registro,
+    m.fecha_vencimiento,
 
         CASE
           WHEN m.id IS NOT NULL
@@ -1181,7 +1603,9 @@ app.get("/temas", async (req, res) => {
 // =============================
 // ⚙️ OBTENER CONFIGURACIÓN ACTUAL
 // =============================
-app.get("/configuracion", async (req, res) => {
+app.get(
+  "/configuracion",
+  async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT 
@@ -1229,32 +1653,38 @@ app.get("/configuracion", async (req, res) => {
 // =============================
 // 🔄 ACTUALIZAR CONFIGURACIÓN
 // =============================
-app.put("/configuracion", async (req, res) => {
+app.put(
+  "/configuracion",
+  verificarToken,
+  verificarRol("admin"),
+  async (req, res) => {
+
   try {
+
     const {
       nombre_gym,
       logo_url,
       fondo_url,
-      tema_id,
-      modo_oscuro
+      tema_id
     } = req.body;
 
-    await pool.query(`
+    await pool.query(
+      `
       UPDATE configuracion
-      SET 
+      SET
         nombre_gym = $1,
         logo_url = $2,
         fondo_url = $3,
-        tema_id = $4,
-        modo_oscuro = $5
+        tema_id = $4
       WHERE id = 1
-    `, [
-      nombre_gym,
-      logo_url,
-      fondo_url,
-      tema_id,
-      modo_oscuro
-    ]);
+      `,
+      [
+        nombre_gym,
+        logo_url,
+        fondo_url,
+        tema_id
+      ]
+    );
 
     res.json({
       ok: true,
@@ -1262,9 +1692,19 @@ app.put("/configuracion", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Error en PUT /configuracion:", error);
-    res.status(500).json({ error: "Error actualizando configuración" });
+
+    console.error(
+      "ERROR PUT /configuracion:",
+      error
+    );
+
+    res.status(500).json({
+      ok: false,
+      error: error.message
+    });
+
   }
+
 });
 
 // =============================
@@ -1272,7 +1712,7 @@ app.put("/configuracion", async (req, res) => {
 // =============================
 app.post(
   "/upload-config",
-  upload.fields([
+  uploadConfig.fields([
     { name: "logo", maxCount: 1 },
     { name: "fondo", maxCount: 1 }
   ]),
@@ -1477,6 +1917,8 @@ app.post(
             miembro.nombres +
             " " +
             miembro.apellidos,
+          avatar:
+            miembro.avatar,
 
           vencimiento:
             miembro.fecha_vencimiento,
@@ -1694,6 +2136,9 @@ app.post(
             miembro.nombres +
             " " +
             miembro.apellidos,
+          avatar:
+            miembro.avatar,
+
 
           vencimiento:
             miembro.fecha_vencimiento,
@@ -1731,19 +2176,110 @@ app.post(
     }
   }
 );
-
 // =============================
-// 🚀 INICIAR SERVIDOR
+// 👤 SUBIR AVATAR
 // =============================
-const PORT = 3000;
 
-app.listen(PORT, () => {
-  console.log(`Servidor corriendo en http://localhost:${PORT}`);
-});
+app.post(
+  "/subir-avatar",
+  verificarToken,
+  verificarRol("admin"),
+  upload.single("avatar"),
+  async (req, res) => {
+
+    try {
+
+      const avatar =
+        `/uploads/avatars/${req.file.filename}`;
+
+      const miembroId =
+        req.body.miembro_id;
+
+      await pool.query(
+        `
+        UPDATE miembros
+        SET avatar = $1
+        WHERE id = $2
+        `,
+        [
+          avatar,
+          miembroId
+        ]
+      );
+
+      res.json({
+
+        ok: true,
+        avatar
+
+      });
+
+    } catch (error) {
+
+      console.error(
+        "ERROR SUBIENDO AVATAR:",
+        error
+      );
+
+      res.status(500).json({
+
+        ok: false,
+        error: error.message
+
+      });
+
+    }
+
+  }
+);
+// =============================
+// 🎨 GUARDAR AVATAR DEFAULT
+// =============================
+app.post(
+  "/guardar-avatar-default",
+  async (req, res) => {
+
+    try {
+
+      const {
+        miembro_id,
+        avatar
+      } = req.body;
+
+      await pool.query(
+        `
+        UPDATE miembros
+        SET avatar = $1
+        WHERE id = $2
+        `,
+        [
+          avatar,
+          miembro_id
+        ]
+      );
+
+      res.json({
+        ok: true
+      });
+
+    } catch (error) {
+
+      console.error(error);
+
+      res.status(500).json({
+        ok: false
+      });
+
+    }
+
+  }
+);
 // =============================
 // 🚀 CAMBIAR CONTRASEÑA
 // =============================
-app.post("/cambiar-password", async (req, res) => {
+app.post(
+  "/cambiar-password",
+  async (req, res) => {
 
   try {
 
@@ -1885,3 +2421,31 @@ app.post("/cambiar-password", async (req, res) => {
   }
 
 });
+// =============================
+// 🚀 INICIAR SERVIDOR
+// =============================
+const PORT = 3000;
+
+app.listen(
+  PORT,
+  "0.0.0.0",
+  () => {
+
+    console.log(`
+
+=================================
+🚀 SERVIDOR GYM ACTIVO
+=================================
+
+💻 LOCAL:
+http://localhost:${PORT}
+
+📱 RED:
+http://10.42.71.242:${PORT}
+
+=================================
+
+    `);
+
+  }
+);

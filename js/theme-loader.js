@@ -1,5 +1,5 @@
 (function () {
-  const API_URL = "http://localhost:3000";
+ 
 
   /* ==========================
      CARGA INMEDIATA LOCAL
@@ -20,7 +20,7 @@
   ========================== */
   document.addEventListener("DOMContentLoaded", async () => {
     try {
-      const res = await fetch(`${API_URL}/configuracion`);
+      const res = await fetch(`${window.API_URL}/configuracion`);
       const config = await res.json();
 
       if (config) {
@@ -93,7 +93,7 @@ root.style.setProperty("--color-texto-sidebar", textoSidebar);
     ========================== */
     const logo = document.getElementById("gymLogo");
     if (logo && config.logo_url) {
-      logo.src = config.logo_url;
+      logo.src = `${window.API_URL}${config.logo_url}`;
     }
 
     /* ==========================

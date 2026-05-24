@@ -456,3 +456,190 @@ canvas {
 
 }
 
+/* =========================================
+   RESPONSIVE DASHBOARD PRO
+========================================= */
+
+/* EVITA OVERFLOW */
+
+html,
+body{
+
+    width: 100%;
+    overflow-x: hidden;
+
+}
+
+/* CONTENT */
+
+@media (max-width: 992px){
+
+    .content{
+
+        margin-left: 0;
+
+        width: 100%;
+
+        padding: 20px;
+
+    }
+
+}
+
+/* SIDEBAR */
+
+@media (max-width: 992px){
+
+    #sidebar-container{
+
+        position: relative;
+
+        width: 100%;
+
+        height: auto;
+
+    }
+
+}
+
+/* TITULO */
+
+@media (max-width: 768px){
+
+    .content h2{
+
+        font-size: 28px;
+
+        line-height: 1.1;
+
+    }
+
+}
+
+/* STATS */
+
+@media (max-width: 768px){
+
+    .stat{
+
+        padding: 18px 12px;
+
+    }
+
+    .stat p{
+
+        font-size: 28px;
+
+    }
+
+    .stat h5{
+
+        font-size: 12px;
+
+    }
+
+}
+
+/* TARJETAS */
+
+@media (max-width: 768px){
+
+    .card{
+
+        border-radius: 18px;
+
+    }
+
+}
+
+/* CARD TITLES */
+
+@media (max-width: 768px){
+
+    .card h4{
+
+        font-size: 20px;
+
+    }
+
+}
+
+/* GRAFICA */
+
+@media (max-width: 768px){
+
+    canvas{
+
+        height: 220px !important;
+
+    }
+
+}
+
+/* ACCESOS */
+
+@media (max-width: 576px){
+
+    .acceso-item{
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 8px;
+
+    }
+
+    .acceso-info{
+
+        width: 100%;
+
+        text-align: left;
+
+    }
+
+}
+
+/* CARD ACCESOS */
+
+@media (max-width: 576px){
+
+    #accesosCard{
+
+        height: auto;
+
+        min-height: 320px;
+
+    }
+
+}
+
+/* MOBILE PEQUEÑO */
+
+@media (max-width: 480px){
+
+    .content{
+
+        padding: 14px;
+
+    }
+
+    .content h2{
+
+        font-size: 24px;
+
+    }
+
+    .stat p{
+
+        font-size: 24px;
+
+    }
+
+    .card h4{
+
+        font-size: 18px;
+
+    }
+
+}

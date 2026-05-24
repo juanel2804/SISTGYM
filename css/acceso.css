@@ -687,3 +687,242 @@ color: var(--color-error);
         font-size: 16px;
     }
 }
+/* =========================================
+   RESPONSIVE FIX PRO
+========================================= */
+
+/* EVITA DESBORDAMIENTOS */
+
+html,
+body{
+
+    width: 100%;
+    overflow-x: hidden;
+
+}
+
+/* BODY MOBILE */
+
+@media (max-width: 1200px){
+
+    body{
+
+        overflow-y: auto;
+
+    }
+
+    .layout-acceso{
+
+        height: auto;
+        min-height: 100vh;
+
+    }
+
+}
+
+/* PANEL IZQUIERDO */
+
+@media (max-width: 1200px){
+
+    .panel-left{
+
+        padding: 30px 20px;
+
+    }
+
+}
+
+/* TITULOS */
+
+@media (max-width: 768px){
+
+    .panel-left h1{
+
+        font-size: 34px;
+        line-height: 1.1;
+
+    }
+
+    .mensaje-acceso{
+
+        font-size: 32px;
+        line-height: 1.1;
+
+    }
+
+    .info-container h2{
+
+        font-size: 34px;
+        line-height: 1;
+
+    }
+
+}
+
+/* SCANNER */
+
+@media (max-width: 768px){
+
+    .scanner-circle{
+
+        max-width: 200px;
+        border-width: 6px;
+
+    }
+
+    .scanner-content{
+
+        gap: 14px;
+
+    }
+
+    .scanner-item{
+
+        font-size: 42px;
+
+    }
+
+    .scanner-divider{
+
+        height: 60px;
+
+    }
+
+}
+
+/* CARD PRINCIPAL */
+
+@media (max-width: 768px){
+
+    .miembro-card{
+
+        padding: 25px 18px;
+
+        border-radius: 24px;
+
+        gap: 25px;
+
+    }
+
+}
+
+/* FOTO */
+
+@media (max-width: 768px){
+
+    .foto-miembro{
+
+        width: 160px;
+        height: 160px;
+        border-width: 6px;
+
+    }
+
+}
+
+/* INFO CARDS */
+
+@media (max-width: 768px){
+
+    .info-card{
+
+        min-height: auto;
+
+        padding: 20px;
+
+        border-radius: 20px;
+
+    }
+
+    .label{
+
+        font-size: 16px;
+
+    }
+
+    .valor{
+
+        font-size: 20px;
+
+    }
+
+}
+
+/* BOTONES */
+
+@media (max-width: 768px){
+
+    .btn-escanear{
+
+        font-size: 18px;
+
+        padding: 14px 18px;
+
+        border-radius: 16px;
+
+    }
+
+}
+
+/* BADGES */
+
+@media (max-width: 768px){
+
+    .estado-badge{
+
+        font-size: 18px;
+
+        padding: 10px 20px;
+
+    }
+
+}
+
+/* EXTRA PEQUEÑO */
+
+@media (max-width: 480px){
+
+    .panel-left,
+    .panel-right{
+
+        padding: 18px 14px;
+
+    }
+
+    .panel-left h1{
+
+        font-size: 28px;
+
+    }
+
+    .mensaje-acceso{
+
+        font-size: 26px;
+
+    }
+
+    .info-container h2{
+
+        font-size: 28px;
+
+    }
+
+    .subtexto{
+
+        font-size: 15px;
+
+    }
+
+    .scanner-circle{
+
+        max-width: 170px;
+
+    }
+
+    .scanner-item{
+
+        font-size: 34px;
+
+    }
+
+}

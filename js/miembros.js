@@ -1,6 +1,8 @@
 console.log("JS cargado");
 
+
 let miembroAEliminar = null;
+let nuevoNFC = null;
 
 // =============================
 // TOKEN Y HEADERS
@@ -34,6 +36,7 @@ document.addEventListener(
   () => {
 
     cargarMiembros();
+    iniciarLectorNFCEditar();
 
   }
 );
@@ -46,7 +49,7 @@ async function cargarMiembros() {
   try {
 
     const res = await fetch(
-      "http://localhost:3000/miembros",
+      `${window.API_URL}/miembros`,
       {
 
         headers: obtenerHeaders()
@@ -89,9 +92,9 @@ async function cargarMiembros() {
 
         m.fecha_vencimiento &&
 
-        new Date(
-          m.fecha_vencimiento
-        ) > new Date()
+          new Date(
+            m.fecha_vencimiento
+          ) > new Date()
 
           ? "Activo"
           : "Vencido";
@@ -114,35 +117,32 @@ async function cargarMiembros() {
         <td> ${m.usuario || "❌"} </td>
 
         <td>
-          ${
-            m.nfc_uid
-              ? "📶 Asignado"
-              : "❌"
-          }
+          ${m.nfc_uid
+          ? "📶 Asignado"
+          : "❌"
+        }
         </td>
 
         <td>
           ${formatearFecha(
-            m.fecha_registro
-          )}
+          m.fecha_registro
+        )}
         </td>
 
         <td>
-          ${
+          ${m.fecha_vencimiento
+          ? formatearFecha(
             m.fecha_vencimiento
-              ? formatearFecha(
-                  m.fecha_vencimiento
-                )
-              : "-"
-          }
+          )
+          : "-"
+        }
         </td>
 
         <td>
-          <span class="badge ${
-            estado === "Activo"
-              ? "bg-success"
-              : "bg-danger"
-          }">
+          <span class="badge ${estado === "Activo"
+          ? "bg-success"
+          : "bg-danger"
+        }">
             ${estado}
           </span>
         </td>
@@ -198,7 +198,7 @@ async function abrirEditar(id) {
   try {
 
     const res = await fetch(
-      `http://localhost:3000/miembros/${id}`,
+      `${window.API_URL}/miembros/${id}`,
       {
 
         headers: obtenerHeaders()
@@ -238,10 +238,14 @@ async function abrirEditar(id) {
       "editTelefono"
     ).value = m.telefono || "";
 
-    
+
     document.getElementById(
-    "editUsuario"
+      "editUsuario"
     ).value = m.usuario || "-";
+
+    document.getElementById(
+      "editNFC"
+    ).value = m.nfc_uid || "Sin NFC";
 
 
     document.getElementById(
@@ -251,7 +255,7 @@ async function abrirEditar(id) {
       m.fecha_vencimiento
 
         ? m.fecha_vencimiento
-            .split("T")[0]
+          .split("T")[0]
 
         : "";
 
@@ -278,154 +282,159 @@ async function abrirEditar(id) {
 /* ABRIR CONFIRMACION */
 /* ============================= */
 window.abrirConfirmacion =
-function () {
+  function () {
 
-  const modalEditar =
+    const modalEditar =
 
-    bootstrap.Modal.getInstance(
-      document.getElementById(
-        "modalEditar"
-      )
-    );
+      bootstrap.Modal.getInstance(
+        document.getElementById(
+          "modalEditar"
+        )
+      );
 
-  if (modalEditar) {
+    if (modalEditar) {
 
-    modalEditar.hide();
+      modalEditar.hide();
 
-  }
+    }
 
-  setTimeout(() => {
+    setTimeout(() => {
 
-    new bootstrap.Modal(
-      document.getElementById(
-        "modalConfirmar"
-      )
-    ).show();
+      new bootstrap.Modal(
+        document.getElementById(
+          "modalConfirmar"
+        )
+      ).show();
 
-  }, 200);
+    }, 200);
 
-};
+  };
 
 /* ============================= */
 /* CONFIRMAR GUARDADO */
 /* ============================= */
 window.confirmarGuardar =
-async function () {
+  async function () {
 
-  try {
+    try {
 
-    const id =
-      document.getElementById(
-        "editId"
-      ).value;
+      const id =
+        document.getElementById(
+          "editId"
+        ).value;
 
-    const res = await fetch(
-      `http://localhost:3000/miembros/${id}`,
-      {
+      const res = await fetch(
+        `${window.API_URL}/miembros/${id}`,
+        {
 
-        method: "PUT",
+          method: "PUT",
 
-        headers:
-          obtenerHeaders(),
+          headers:
+            obtenerHeaders(),
 
-        body: JSON.stringify({
+          body: JSON.stringify({
 
-          nombres:
-            document.getElementById(
-              "editNombre"
-            ).value,
+            nombres:
+              document.getElementById(
+                "editNombre"
+              ).value,
 
-          apellidos:
-            document.getElementById(
-              "editApellido"
-            ).value,
+            apellidos:
+              document.getElementById(
+                "editApellido"
+              ).value,
 
-          email:
-            document.getElementById(
-              "editEmail"
-            ).value,
+            email:
+              document.getElementById(
+                "editEmail"
+              ).value,
 
-          telefono:
-            document.getElementById(
-              "editTelefono"
-            ).value,
+            telefono:
+              document.getElementById(
+                "editTelefono"
+              ).value,
 
-          fecha_vencimiento:
-            document.getElementById(
-              "editVencimiento"
-            ).value
+            fecha_vencimiento:
+              document.getElementById(
+                "editVencimiento"
+              ).value,
 
-        })
+            nfc_uid:
+              nuevoNFC
+
+
+
+          })
+
+        }
+      );
+
+      const data =
+        await res.json();
+
+      if (!res.ok) {
+
+        throw new Error(
+          data.error ||
+          "Error al actualizar"
+        );
 
       }
-    );
 
-    const data =
-      await res.json();
+      cerrarModal(
+        "modalConfirmar"
+      );
 
-    if (!res.ok) {
+      await cargarMiembros();
 
-      throw new Error(
-        data.error ||
-        "Error al actualizar"
+      mostrarExito(
+        "Datos actualizados correctamente"
+      );
+
+    } catch (err) {
+
+      console.error(
+        "Error guardando:",
+        err
       );
 
     }
 
-    cerrarModal(
-      "modalConfirmar"
-    );
-
-    await cargarMiembros();
-
-    mostrarExito(
-      "Datos actualizados correctamente"
-    );
-
-  } catch (err) {
-
-    console.error(
-      "Error guardando:",
-      err
-    );
-
-  }
-
-};
+  };
 
 /* ============================= */
 /* SEGUIR EDITANDO */
 /* ============================= */
 window.seguirEditando =
-function () {
+  function () {
 
-  cerrarModal(
-    "modalConfirmar"
-  );
+    cerrarModal(
+      "modalConfirmar"
+    );
 
-  new bootstrap.Modal(
-    document.getElementById(
-      "modalEditar"
-    )
-  ).show();
+    new bootstrap.Modal(
+      document.getElementById(
+        "modalEditar"
+      )
+    ).show();
 
-};
+  };
 
 /* ============================= */
 /* CANCELAR TODO */
 /* ============================= */
 window.cancelarTodo =
-function () {
+  function () {
 
-  cerrarModal(
-    "modalConfirmar"
-  );
+    cerrarModal(
+      "modalConfirmar"
+    );
 
-  cerrarModal(
-    "modalEditar"
-  );
+    cerrarModal(
+      "modalEditar"
+    );
 
-};
+  };
 
 /* ============================= */
 /* ELIMINAR */
@@ -493,54 +502,54 @@ function eliminarMiembro(
 /* CONFIRMAR ELIMINACION */
 /* ============================= */
 window.confirmarEliminar =
-async function () {
+  async function () {
 
-  try {
+    try {
 
-    const res = await fetch(
-      `http://localhost:3000/miembros/${miembroAEliminar}`,
-      {
+      const res = await fetch(
+        `${window.API_URL}/miembros/${miembroAEliminar}`,
+        {
 
-        method: "DELETE",
+          method: "DELETE",
 
-        headers:
-          obtenerHeaders()
+          headers:
+            obtenerHeaders()
+
+        }
+      );
+
+      const data =
+        await res.json();
+
+      if (!res.ok) {
+
+        throw new Error(
+          data.error ||
+          "Error al eliminar"
+        );
 
       }
-    );
 
-    const data =
-      await res.json();
+      cerrarModal(
+        "modalEliminar"
+      );
 
-    if (!res.ok) {
+      await cargarMiembros();
 
-      throw new Error(
-        data.error ||
-        "Error al eliminar"
+      mostrarExito(
+        "Miembro eliminado correctamente"
+      );
+
+    } catch (err) {
+
+      console.error(
+        "Error eliminando:",
+        err
       );
 
     }
 
-    cerrarModal(
-      "modalEliminar"
-    );
-
-    await cargarMiembros();
-
-    mostrarExito(
-      "Miembro eliminado correctamente"
-    );
-
-  } catch (err) {
-
-    console.error(
-      "Error eliminando:",
-      err
-    );
-
-  }
-
-};
+  };
 
 /* ============================= */
 /* MODAL EXITO */
@@ -596,5 +605,296 @@ function formatearFecha(
   return new Date(
     fecha
   ).toLocaleDateString();
+
+}
+
+// =============================
+// 🔍 BUSCADOR DE MIEMBROS
+// =============================
+
+document.addEventListener(
+  "DOMContentLoaded",
+  () => {
+
+    const buscador =
+      document.getElementById(
+        "buscadorMiembros"
+      );
+
+    buscador.addEventListener(
+      "input",
+      function () {
+
+        const texto =
+          this.value.toLowerCase();
+
+        const filas =
+          document.querySelectorAll(
+            "#tablaMiembros tr"
+          );
+
+        filas.forEach((fila) => {
+
+          const contenido =
+            fila.innerText.toLowerCase();
+
+          fila.style.display =
+            contenido.includes(texto)
+              ? ""
+              : "none";
+
+        });
+
+      }
+    );
+
+  }
+);
+// =============================
+// 📶 MODAL NFC
+// =============================
+
+function mostrarModalNFC(
+  titulo,
+  texto,
+  icono = "📶"
+) {
+
+  document.getElementById(
+    "tituloNFC"
+  ).innerText = titulo;
+
+  document.getElementById(
+    "textoNFC"
+  ).innerText = texto;
+
+  document.getElementById(
+    "iconoNFC"
+  ).innerText = icono;
+
+  const modal =
+    document.getElementById(
+      "modalNFC"
+    );
+
+  modal.style.display =
+    "block";
+
+  modal.classList.add(
+    "show"
+  );
+
+}
+
+function cerrarModalNFC() {
+
+  const modal =
+    document.getElementById(
+      "modalNFC"
+    );
+
+  modal.style.display =
+    "none";
+
+  modal.classList.remove(
+    "show"
+  );
+
+}
+// =============================
+// 📶 NUEVO NFC POR LECTOR USB
+// =============================
+
+let esperandoNuevoNFC = false;
+
+// BOTÓN
+document.addEventListener(
+  "click",
+  (e) => {
+
+    if (
+      e.target.id ===
+      "btnNuevoNFC"
+    ) {
+
+      esperandoNuevoNFC = true;
+
+      const input =
+        document.getElementById(
+          "nfcInputEditar"
+        );
+
+      input.focus();
+
+      mostrarModalNFC(
+
+        "Esperando NFC",
+
+        "DA CLICK PARA ESCANEAR LA NUEVA TARJETA NFC",
+
+        "📶"
+
+      );
+
+    }
+
+  }
+);
+
+// INICIAR LECTOR
+function iniciarLectorNFCEditar() {
+
+  const input =
+    document.getElementById(
+      "nfcInputEditar"
+    );
+
+  if (!input) {
+    return;
+  }
+
+  // mantener foco
+  document.addEventListener(
+    "click",
+    (e) => {
+
+      const tag =
+        e.target.tagName;
+
+      const escribiendo =
+        tag === "INPUT" ||
+        tag === "TEXTAREA";
+
+      if (
+        !escribiendo &&
+        esperandoNuevoNFC
+      ) {
+
+        input.focus();
+
+      }
+
+    }
+  );
+
+  // LEER NFC
+  input.addEventListener(
+    "input",
+    async () => {
+
+      clearTimeout(
+        input._timer
+      );
+
+      input._timer =
+        setTimeout(
+          async () => {
+
+            if (
+              !esperandoNuevoNFC
+            ) {
+              return;
+            }
+
+            const uid =
+              input.value.trim();
+
+            if (!uid) {
+              return;
+            }
+
+            try {
+
+              nuevoNFC = uid;
+
+
+
+              // ID MIEMBRO
+              const id =
+                document.getElementById(
+                  "editId"
+                ).value;
+
+              // VALIDAR NFC
+              const res =
+                await fetch(
+
+                  `${window.API_URL}/miembros/${id}/validar-nfc`,
+
+                  {
+
+                    method: "POST",
+
+                    headers:
+                      obtenerHeaders(),
+
+                    body:
+                      JSON.stringify({
+
+                        nfc_uid:
+                          nuevoNFC
+
+                      })
+
+                  }
+
+                );
+
+              const data =
+                await res.json();
+
+              if (!res.ok) {
+
+                throw new Error(
+                  data.error
+                );
+
+              }
+              // MOSTRAR SOLO SI SÍ SE GUARDÓ
+              document.getElementById(
+                "editNFC"
+              ).value =
+                nuevoNFC;
+
+              esperandoNuevoNFC =
+                false;
+
+              input.value = "";
+
+              cerrarModalNFC();
+
+              mostrarExito(
+                "Nuevo NFC asignado correctamente"
+              );
+
+            } catch (err) {
+
+              console.error(
+                "ERROR NFC:",
+                err
+              );
+              // DETENER ESCANEO
+              esperandoNuevoNFC = false;
+
+              // LIMPIAR INPUT
+              input.value = "";
+
+              cerrarModalNFC();
+
+              mostrarExito(
+                err.message
+              );
+
+            }
+
+          },
+
+          100
+
+        );
+
+    }
+
+  );
 
 }

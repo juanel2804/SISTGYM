@@ -12,8 +12,7 @@
     </title>
 
     <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
+    <link rel="stylesheet" href="css/bootstrap.min.css">
     <!-- ESTILOS -->
     <link rel="stylesheet" href="css/style.css">
 
@@ -57,23 +56,44 @@
 
                     <!-- INFO -->
 
-                    <div>
+                    <div class="perfil-info">
 
-                        <div class="nombre" id="nombreUsuario">
-                            Cargando...
+                        <!-- AVATAR -->
+
+                        <div class="avatar-container">
+
+                            <img src="img/avatar-default.png" id="avatarUsuario">
+
+                            <label class="editar-avatar">
+                                +
+                            </label>
+
+                            <input type="file" id="inputAvatar" accept="image/*" hidden>
+
                         </div>
 
-                        <div class="usuario-box">
+                        <!-- DATOS -->
 
-                            Usuario:
-                            <strong id="usuario">
-                                -
-                            </strong>
+                        <div>
 
-                        </div>
+                            <div class="nombre" id="nombreUsuario">
+                                Cargando...
+                            </div>
 
-                        <div class="estado" id="estadoMembresia">
-                            Activo
+                            <div class="usuario-box">
+
+                                Usuario:
+
+                                <strong id="usuario">
+                                    -
+                                </strong>
+
+                            </div>
+
+                            <div class="estado" id="estadoMembresia">
+                                Activo
+                            </div>
+
                         </div>
 
                     </div>
@@ -239,88 +259,101 @@
         </div>
 
     </div>
-<!-- ======================================
+    <!-- ======================================
      MODAL PASSWORD
 ====================================== -->
 
-<div
-    id="passwordModal"
-    class="password-modal"
->
+    <div id="passwordModal" class="password-modal">
 
-    <div class="password-modal-card">
+        <div class="password-modal-card">
 
-        <!-- HEADER -->
-        <div class="password-modal-header">
+            <!-- HEADER -->
+            <div class="password-modal-header">
+
+                <h3>
+                    Cambiar contraseña
+                </h3>
+
+                <button id="btnCloseModal" class="close-modal">
+                    ✕
+                </button>
+
+            </div>
+
+            <!-- BODY -->
+
+            <div class="form-password">
+
+                <input type="password" id="passwordActual" class="custom-input" placeholder="Contraseña actual">
+
+                <input type="password" id="passwordNueva" class="custom-input" placeholder="Nueva contraseña">
+
+                <input type="password" id="passwordConfirmar" class="custom-input"
+                    placeholder="Confirmar nueva contraseña">
+
+                <button id="btnCambiarPassword" class="btn-guardar-password">
+                    Guardar cambios
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- ALERTA PREMIUM -->
+
+    <div id="customAlert" class="custom-alert">
+
+        <div class="custom-alert-box">
+
+            <span id="alertMessage">
+                Mensaje
+            </span>
+
+        </div>
+
+    </div>
+    <!-- ======================================
+     MODAL AVATAR
+====================================== -->
+
+    <div id="avatarModal" class="avatar-modal">
+
+        <div class="avatar-modal-box">
 
             <h3>
-                Cambiar contraseña
+                Selecciona un avatar
             </h3>
 
-            <button
-                id="btnCloseModal"
-                class="close-modal"
-            >
-                ✕
-            </button>
+            <div class="avatar-grid">
 
-        </div>
+                <img src="img/avatars/avatar1.png" class="avatar-option">
 
-        <!-- BODY -->
+                <img src="img/avatars/avatar2.png" class="avatar-option">
 
-        <div class="form-password">
+                <img src="img/avatars/avatar3.png" class="avatar-option">
 
-            <input
-                type="password"
-                id="passwordActual"
-                class="custom-input"
-                placeholder="Contraseña actual"
-            >
+                <img src="img/avatars/avatar4.png" class="avatar-option">
 
-            <input
-                type="password"
-                id="passwordNueva"
-                class="custom-input"
-                placeholder="Nueva contraseña"
-            >
+                <img src="img/avatars/avatar5.png" class="avatar-option">
 
-            <input
-                type="password"
-                id="passwordConfirmar"
-                class="custom-input"
-                placeholder="Confirmar nueva contraseña"
-            >
+                <img src="img/avatars/avatar6.png" class="avatar-option">
 
-            <button
-                id="btnCambiarPassword"
-                class="btn-guardar-password"
-            >
-                Guardar cambios
-            </button>
+                <img src="img/avatars/avatar7.png" class="avatar-option">
+
+                <img src="img/avatars/avatar8.png" class="avatar-option">
+
+            </div>
+
+            <label for="inputAvatar" class="btn-galeria">
+                Subir desde galería
+            </label>
 
         </div>
 
     </div>
-
-</div>
-<!-- ALERTA PREMIUM -->
-
-<div
-    id="customAlert"
-    class="custom-alert"
->
-
-    <div class="custom-alert-box">
-
-        <span id="alertMessage">
-            Mensaje
-        </span>
-
-    </div>
-
-</div>
-    
-    <script src="js/panel_usuario.js"></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/panel_usuario.js" defer></script>
 
 </body>
 

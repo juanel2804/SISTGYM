@@ -473,7 +473,9 @@ h2::after {
 
     border-radius: 20px;
 }
-
+#listaMiembros{
+    display: none;
+}
 /* ============================= */
 /* RESPONSIVE */
 /* ============================= */

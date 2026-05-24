@@ -1,4 +1,5 @@
-fetch("http://localhost:3000/miembros")
+
+fetch(`${API_URL}/miembros`)
   .then(res => res.json())
   .then(data => {
     const contenedor = document.getElementById("listaMiembros");

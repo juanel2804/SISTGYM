@@ -9,8 +9,7 @@
     <title>Miembros</title>
 
     <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
+    <link rel="stylesheet" href="css/bootstrap.min.css">
     <!-- ESTILOS -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/menu.css">
@@ -173,12 +172,47 @@
 
                     </div>
 
-                    <!-- USUARIO -->
-                    <label>
-                        Usuario
-                    </label>
+                    <div class="d-flex gap-3 align-items-end">
 
-                    <input type="text" id="editUsuario" class="form-control shadow-none" readonly>
+                        <div class="flex-grow-1">
+
+                            <label>
+                                Usuario
+                            </label>
+
+                            <input type="text" id="editUsuario" class="form-control shadow-none" readonly>
+
+                        </div>
+
+                        <div>
+
+                            <button type="button" class="btn btn-primary" id="btnNuevoNFC">
+                                Registrar nuevo NFC
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- NFC -->
+                    <div class="campo mt-3">
+
+                        <label>
+                            NFC actual
+                        </label>
+
+                        <input type="text" id="editNFC" class="form-control shadow-none" readonly>
+                        <!-- INPUT OCULTO NFC -->
+                        <input type="text" id="nfcInputEditar" autocomplete="off" style="
+        position: fixed;
+        top: -100px;
+        left: -100px;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    ">
+
+                    </div>
 
 
 
@@ -385,12 +419,55 @@
     </div>
 
     <!-- ============================= -->
+    <!-- MODAL NFC -->
+    <!-- ============================= -->
+
+    <div class="modal fade" id="modalNFC" tabindex="-1" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content modal-dark text-center">
+
+                <div class="modal-body p-5">
+
+                    <!-- ICONO -->
+                    <div id="iconoNFC" style="
+                        font-size: 70px;
+                        margin-bottom: 20px;
+                    ">
+                        📶
+                    </div>
+
+                    <!-- TITULO -->
+                    <h4 id="tituloNFC" style="
+                        font-weight: 700;
+                        margin-bottom: 15px;
+                    ">
+                        Esperando NFC
+                    </h4>
+
+                    <!-- TEXTO -->
+                    <p id="textoNFC" style="
+                        opacity: .8;
+                        margin-bottom: 0;
+                    ">
+                        Pasa la nueva tarjeta NFC
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- ============================= -->
     <!-- GLOW -->
     <!-- ============================= -->
     <div class="bg-glow"></div>
-
+<script src="js/config.js" defer></script>
     <!-- Bootstrap -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js" defer></script>
 
     <!-- SIDEBAR -->
     <script src="js/sidebar.js" defer></script>

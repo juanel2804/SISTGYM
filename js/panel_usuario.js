@@ -1,20 +1,58 @@
+console.log(
+    "panel_usuario.js cargado"
+);
+// =============================
+// CUSTOM ALERT
+// =============================
 
+function mostrarAlerta(
+    mensaje,
+    tipo = "success"
+) {
+
+    const alerta =
+        document.getElementById(
+            "customAlert"
+        );
+
+    const mensajeAlerta =
+        document.getElementById(
+            "alertMessage"
+        );
+
+    mensajeAlerta.textContent =
+        mensaje;
+
+    alerta.className =
+        `custom-alert ${tipo} show`;
+
+    setTimeout(() => {
+
+        alerta.classList.remove(
+            "show");
+
+    }, 5000);
+
+}
 console.log(
     "panel_usuario.js cargado"
 );
 
 // =============================
-// TOKEN
+// OBTENER ID USUARIO
 // =============================
 
-const token =
+const miembro_id =
     localStorage.getItem(
-        "token_miembro"
+        "miembro_id"
     );
 
-if (!token) {
+// =============================
+// VALIDAR SESIÓN
+// =============================
 
-    
+if (!miembro_id) {
+
     window.location.href =
         "acceso_usuario.html";
 
@@ -31,38 +69,21 @@ async function cargarPerfil() {
         const res =
             await fetch(
 
-                "http://localhost:3000/miembro/perfil",
-
-                {
-
-                    headers: {
-
-                        Authorization:
-                            `Bearer ${token}`
-
-                    }
-
-                }
+                `${window.API_URL}/miembro/perfil?id=${miembro_id}`
 
             );
 
         const data =
             await res.json();
 
-        // ERROR TOKEN
+        // ERROR
         if (!res.ok) {
 
-            alert(
+            mostrarAlerta(
                 data.error ||
-                "Error sesión"
+                "Error obteniendo perfil",
+                "error"
             );
-
-            localStorage.removeItem(
-                "token_miembro"
-            );
-
-            window.location.href =
-                "acceso_usuario.html";
 
             return;
 
@@ -72,18 +93,36 @@ async function cargarPerfil() {
             data.miembro;
 
         // =============================
+        // AVATAR
+        // =============================
+
+        if (miembro.avatar) {
+
+            if (
+                miembro.avatar.startsWith("/uploads")
+            ) {
+
+                avatarUsuario.src =
+                   `${window.API_URL}${miembro.avatar}`;
+
+            } else {
+
+                avatarUsuario.src =
+                    miembro.avatar;
+
+            }
+
+        }
+
+        // =============================
         // FECHAS
         // =============================
 
-        let diasRestantes =
-            0;
+        let diasRestantes = 0;
 
-        let estado =
-            "Vencido";
+        let estado = "Vencido";
 
-        if (
-            miembro.fecha_vencimiento
-        ) {
+        if (miembro.fecha_vencimiento) {
 
             const hoy =
                 new Date();
@@ -110,12 +149,9 @@ async function cargarPerfil() {
                     (1000 * 60 * 60 * 24)
                 );
 
-            if (
-                diasRestantes >= 0
-            ) {
+            if (diasRestantes >= 0) {
 
-                estado =
-                    "Activo";
+                estado = "Activo";
 
             }
 
@@ -151,7 +187,6 @@ async function cargarPerfil() {
         document.getElementById(
             "fechaRegistro"
         ).textContent =
-
             formatearFecha(
                 miembro.fecha_registro
             );
@@ -176,6 +211,18 @@ async function cargarPerfil() {
         ).textContent =
             estado;
 
+        const estadoMini =
+            document.getElementById(
+                "estadoMini"
+            );
+
+        if (estadoMini) {
+
+            estadoMini.textContent =
+                estado;
+
+        }
+
         // =============================
         // PAGOS
         // =============================
@@ -185,30 +232,28 @@ async function cargarPerfil() {
                 "tablaPagos"
             );
 
-        tablaPagos.innerHTML =
-            "";
+        tablaPagos.innerHTML = "";
 
         data.pagos.forEach(
             (pago) => {
 
                 tablaPagos.innerHTML += `
 
-          <tr>
+                <tr>
 
-            <td>
-              ${formatearFecha(
-                    pago.fecha
-                )
-                    }
-            </td>
+                    <td>
+                        ${formatearFecha(
+                            pago.fecha
+                        )}
+                    </td>
 
-            <td>
-              $${pago.monto}
-            </td>
+                    <td>
+                        $${pago.monto}
+                    </td>
 
-          </tr>
+                </tr>
 
-        `;
+                `;
 
             }
         );
@@ -220,8 +265,9 @@ async function cargarPerfil() {
             error
         );
 
-        alert(
-            "Error cargando perfil"
+        mostrarAlerta(
+            "Error obteniendo perfil",
+            "error"
         );
 
     }
@@ -255,20 +301,28 @@ cargarPerfil();
 // =============================
 
 const btnLogout =
-    document.getElementById("btnLogout");
+    document.getElementById(
+        "btnLogout"
+    );
 
 if (btnLogout) {
 
-    btnLogout.addEventListener("click", () => {
+    btnLogout.addEventListener(
+        "click",
+        () => {
 
-        localStorage.removeItem("token_miembro");
+            localStorage.removeItem(
+                "miembro_id"
+            );
 
-        window.location.href =
-            "acceso_usuario.html";
+            window.location.href =
+                "acceso_usuario.html";
 
-    });
+        }
+    );
 
 }
+
 // =============================
 // MODAL PASSWORD
 // =============================
@@ -335,78 +389,324 @@ passwordModal.addEventListener(
 // =============================
 
 document
-    .getElementById("btnCambiarPassword")
-    .addEventListener("click", async () => {
+    .getElementById(
+        "btnCambiarPassword"
+    )
+    .addEventListener(
+        "click",
+        async () => {
 
-        const passwordActual =
-            document.getElementById("passwordActual").value;
+            const passwordActual =
+                document.getElementById(
+                    "passwordActual"
+                ).value;
 
-        const passwordNueva =
-            document.getElementById("passwordNueva").value;
+            const passwordNueva =
+                document.getElementById(
+                    "passwordNueva"
+                ).value;
 
-        const passwordConfirmar =
-            document.getElementById("passwordConfirmar").value;
+            const passwordConfirmar =
+                document.getElementById(
+                    "passwordConfirmar"
+                ).value;
+
+            if (
+                passwordNueva !==
+                passwordConfirmar
+            ) {
+
+                mostrarAlerta(
+                    "Las contraseñas no coinciden",
+                    "warning"
+                );
+
+                return;
+
+            }
+
+            const usuario =
+                document.getElementById(
+                    "usuario"
+                ).textContent;
+
+            const res =
+                await fetch(
+                    `${window.API_URL}/cambiar-password`,
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json"
+
+                        },
+
+                        body: JSON.stringify({
+
+                            usuario,
+                            passwordActual,
+                            passwordNueva
+
+                        })
+
+                    }
+                );
+
+            const data =
+                await res.json();
+
+            if (data.ok) {
+
+                mostrarAlerta(
+                    "Contraseña actualizada",
+                    "success"
+                );
+
+                passwordModal.classList.remove(
+                    "show"
+                );
+
+            } else {
+
+                mostrarAlerta(
+                    data.error,
+                    "error"
+                );
+
+            }
+
+        }
+    );
+
+// =============================
+// AVATAR SISTEMA
+// =============================
+
+const inputAvatar =
+    document.getElementById(
+        "inputAvatar"
+    );
+
+const avatarUsuario =
+    document.getElementById(
+        "avatarUsuario"
+    );
+
+const editarAvatar =
+    document.querySelector(
+        ".editar-avatar"
+    );
+
+const avatarModal =
+    document.getElementById(
+        "avatarModal"
+    );
+
+// =============================
+// ABRIR MODAL
+// =============================
+
+editarAvatar.addEventListener(
+    "click",
+    () => {
+
+        avatarModal.classList.add(
+            "show"
+        );
+
+    }
+);
+
+// =============================
+// CERRAR CLICK FUERA
+// =============================
+
+avatarModal.addEventListener(
+    "click",
+    e => {
 
         if (
-            passwordNueva !== passwordConfirmar
+            e.target === avatarModal
         ) {
 
-            alert(
-                "Las contraseñas no coinciden"
+            avatarModal.classList.remove(
+                "show"
             );
-
-            return;
 
         }
 
-        const usuario =
-            document.getElementById(
-                "usuario"
-            ).textContent;
+    }
+);
 
-        const res = await fetch(
-            "http://localhost:3000/cambiar-password",
-            {
+// =============================
+// ELEGIR AVATAR
+// =============================
 
-                method: "POST",
+const avatarOptions =
+    document.querySelectorAll(
+        ".avatar-option"
+    );
 
-                headers: {
+avatarOptions.forEach(
+    avatar => {
 
-                    "Content-Type":
-                        "application/json"
+        avatar.addEventListener(
+            "click",
+            async () => {
 
-                },
+                try {
 
-                body: JSON.stringify({
+                    const rutaAvatar =
+                        avatar.getAttribute(
+                            "src"
+                        );
 
-                    usuario,
-                    passwordActual,
-                    passwordNueva
+                    const res =
+                        await fetch(
 
-                })
+                            `${window.API_URL}/guardar-avatar-default`,
+
+                            {
+
+                                method: "POST",
+
+                                headers: {
+
+                                    "Content-Type":
+                                        "application/json"
+
+                                },
+
+                                body: JSON.stringify({
+
+                                    miembro_id,
+                                    avatar:
+                                        rutaAvatar
+
+                                })
+
+                            }
+
+                        );
+
+                    const data =
+                        await res.json();
+
+                    if (data.ok) {
+
+                        avatarUsuario.src =
+                            rutaAvatar;
+
+                        mostrarAlerta(
+                            "Avatar actualizado",
+                            "success"
+                        );
+
+                        avatarModal.classList.remove(
+                            "show"
+                        );
+
+                    }
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    mostrarAlerta(
+                        "Error actualizando avatar",
+                        "error"
+                    );
+
+                }
 
             }
         );
 
-        const data =
-            await res.json();
+    }
+);
 
-        if (data.ok) {
+// =============================
+// SUBIR FOTO REAL
+// =============================
 
-            alert(
-                "Contraseña actualizada"
+inputAvatar.addEventListener(
+    "change",
+    async e => {
+
+        const archivo =
+            e.target.files[0];
+
+        if (!archivo) return;
+
+        try {
+
+            const formData =
+                new FormData();
+
+            formData.append(
+                "avatar",
+                archivo
             );
 
-            passwordModal.classList.remove(
-                "show"
+            formData.append(
+                "miembro_id",
+                miembro_id
             );
 
-        } else {
+            const res =
+                await fetch(
 
-            alert(data.error);
+                    `${window.API_URL}/subir-avatar`,
+
+                    {
+
+                        method: "POST",
+
+                        body: formData
+
+                    }
+
+                );
+
+            const data =
+                await res.json();
+
+            if (data.ok) {
+
+                avatarUsuario.src =
+                    `${window.API_URL}${data.avatar}`;
+
+                mostrarAlerta(
+                    "Avatar actualizado",
+                    "success"
+                );
+
+                avatarModal.classList.remove(
+                    "show"
+                );
+
+            } else {
+
+                mostrarAlerta(
+                    "Error subiendo avatar",
+                    "error"
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            mostrarAlerta(
+                "Error subiendo avatar",
+                "error"
+            );
 
         }
 
-    });
-
-    
+    }
+);

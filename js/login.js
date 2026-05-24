@@ -12,7 +12,7 @@ async function login() {
     try {
 
         const res = await fetch(
-            "http://localhost:3000/login",
+    "/login",
             {
 
                 method: "POST",
@@ -75,3 +75,9 @@ async function login() {
     }
 
 }
+document
+    .getElementById("btnLogin")
+    .addEventListener(
+        "click",
+        login
+    );

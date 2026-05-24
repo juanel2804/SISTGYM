@@ -44,7 +44,7 @@ async function cargarMiembros() {
 
         const res =
             await fetch(
-                "http://localhost:3000/miembros",
+               `${window.API_URL}/miembros`,
                 {
 
                     headers:
@@ -105,10 +105,10 @@ document.getElementById(
     "buscarMiembro"
 ).addEventListener(
     "input",
-    (e) => {
+    async (e) => {
 
         const texto =
-            e.target.value.toLowerCase();
+            e.target.value.trim();
 
         const lista =
             document.getElementById(
@@ -116,6 +116,37 @@ document.getElementById(
             );
 
         lista.innerHTML = "";
+        lista.style.display = "none";
+
+        // =============================
+        // 📶 DETECTAR NFC
+        // =============================
+
+        // SI SOLO SON NÚMEROS
+        // Y ES LARGO
+        // ASUMIR NFC
+
+        const esNFC =
+            /^\d+$/.test(texto)
+            && texto.length >= 8;
+
+        if (esNFC) {
+
+            console.log(
+                "📶 NFC DETECTADO:",
+                texto
+            );
+
+            await buscarMiembroNFC(
+                texto
+            );
+
+            return;
+        }
+
+        // =============================
+        // 🔍 BUSCADOR NORMAL
+        // =============================
 
         if (texto.length < 2) {
 
@@ -132,10 +163,14 @@ document.getElementById(
                     m.apellidos
                 )
                 .toLowerCase()
-                .includes(texto)
+                .includes(
+                    texto.toLowerCase()
+                )
 
             );
-
+           if (filtrados.length > 0) {
+    lista.style.display = "block";
+} 
         filtrados.forEach((m) => {
 
             lista.innerHTML += `
@@ -240,6 +275,141 @@ document.getElementById(
     }
 );
 
+// =============================
+// 📶 BUSCAR MIEMBRO POR NFC
+// =============================
+
+async function buscarMiembroNFC(nfc_uid) {
+
+    try {
+
+        const res =
+            await fetch(
+                `${window.API_URL}/acceso-nfc`,
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        nfc_uid
+                    })
+
+                }
+            );
+
+        const data =
+            await res.json();
+
+        // SI EL BACKEND NO ENCUENTRA
+// NO MOSTRAR ERROR TODAVÍA
+
+if (!data.miembro) {
+
+    console.log(
+        "⚠️ NFC sin miembro"
+    );
+
+    return;
+
+}
+
+        // BUSCAR EN ARRAY LOCAL
+        const miembro =
+            miembros.find(
+
+                (m) =>
+                    m.id ==
+                    data.miembro.id
+
+            );
+
+        if (!miembro) {
+
+            mostrarModalPago(
+
+                "Error",
+
+                "Miembro no encontrado",
+
+                true
+
+            );
+
+            return;
+
+        }
+
+        // =============================
+        // SELECCIONAR MIEMBRO
+        // =============================
+
+        miembroSeleccionado =
+            miembro;
+
+        // MOSTRAR CARD
+        document.getElementById(
+            "cardUsuario"
+        ).classList.remove(
+            "d-none"
+        );
+
+        document.getElementById(
+            "nombreCompleto"
+        ).textContent =
+
+            miembro.nombres +
+            " " +
+            miembro.apellidos;
+
+        document.getElementById(
+            "idUsuario"
+        ).textContent =
+            miembro.id;
+
+        // LIMPIAR
+        document.getElementById(
+            "listaMiembros"
+        ).innerHTML = "";
+        document.getElementById(
+    "listaMiembros"
+).style.display = "none";
+
+        document.getElementById(
+    "buscarMiembro"
+).value = "";
+        // VALIDAR
+        validarFormulario();
+
+        console.log(
+            "✅ NFC DETECTADO:",
+            miembro
+        );
+
+    } catch (error) {
+
+        console.error(
+            "ERROR NFC:",
+            error
+        );
+
+        mostrarModalPago(
+
+            "Error NFC",
+
+            "No se pudo leer la tarjeta",
+
+            true
+
+        );
+
+    }
+
+}
 // =============================
 // 💰 SELECCIONAR TIPO DE PAGO
 // =============================
@@ -351,7 +521,7 @@ document.getElementById(
 
             const res =
                 await fetch(
-                    "http://localhost:3000/pagos",
+                    `${window.API_URL}/pagos`,
                     {
 
                         method: "POST",
@@ -554,3 +724,36 @@ function mostrarModalPago(
     ).show();
 
 }
+// =============================
+// 🎯 ESCUCHAR NFC
+// =============================
+
+// EJEMPLO DE RECEPCIÓN
+// AQUÍ TU LECTOR NFC
+// DEBE MANDAR EL UID
+
+window.addEventListener(
+
+    "message",
+
+    (event) => {
+
+        if (
+            event.data.tipo === "NFC"
+        ) {
+
+            const uid =
+                event.data.uid;
+
+            console.log(
+                "📶 UID RECIBIDO:",
+                uid
+            );
+
+            buscarMiembroNFC(uid);
+
+        }
+
+    }
+
+);

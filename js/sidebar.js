@@ -4,7 +4,7 @@ async function cargarSidebar() {
     try {
 
         // Configuración global
-        const configRes = await fetch("http://localhost:3000/configuracion");
+        const configRes = await fetch(`${window.API_URL}/configuracion`)
         const config = await configRes.json();
 
         // Detectar página actual
@@ -18,7 +18,10 @@ async function cargarSidebar() {
 
                     <img 
                         id="gymLogo"
-                        src="${config.logo_url || 'https://via.placeholder.com/160'}" 
+                        src="${config.logo_url
+    ? `${window.API_URL}${config.logo_url}`
+    : 'img/default-logo.png'
+}"
                         alt="Logo Gym"
                     >
 
@@ -41,6 +44,10 @@ async function cargarSidebar() {
                     <a href="miembros.html" class="menu-item ${currentPage === "miembros.html" ? "active" : ""}">
                         🧾 Miembros
                     </a>
+
+                    <a href="usuarios.html" class="menu-item ${currentPage === "usuarios.html" ? "active" : ""}">
+    🚪 Accesos
+</a>
 
                     <a href="pagos.html" class="menu-item ${currentPage === "pagos.html" ? "active" : ""}">
                         💳 Pagos
@@ -91,3 +98,4 @@ async function cargarSidebar() {
 }
 
 cargarSidebar();
+
