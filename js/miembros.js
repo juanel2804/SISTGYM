@@ -165,7 +165,9 @@ async function cargarMiembros() {
         ".btn-editar"
       ).addEventListener(
         "click",
+        
         () => abrirEditar(m.id)
+        
       );
 
       tr.querySelector(
@@ -194,7 +196,7 @@ async function cargarMiembros() {
 /* ABRIR EDITAR */
 /* ============================= */
 async function abrirEditar(id) {
-
+  nuevoNFC = null;
   try {
 
     const res = await fetch(
@@ -323,6 +325,44 @@ window.confirmarGuardar =
           "editId"
         ).value;
 
+      // DATOS BASE
+      const datos = {
+
+        nombres:
+          document.getElementById(
+            "editNombre"
+          ).value,
+
+        apellidos:
+          document.getElementById(
+            "editApellido"
+          ).value,
+
+        email:
+          document.getElementById(
+            "editEmail"
+          ).value,
+
+        telefono:
+          document.getElementById(
+            "editTelefono"
+          ).value,
+
+        fecha_vencimiento:
+          document.getElementById(
+            "editVencimiento"
+          ).value
+
+      };
+
+      // SOLO SI CAMBIÓ NFC
+      if (nuevoNFC) {
+
+        datos.nfc_uid = nuevoNFC;
+
+      }
+
+      // PETICIÓN
       const res = await fetch(
         `${window.API_URL}/miembros/${id}`,
         {
@@ -332,39 +372,8 @@ window.confirmarGuardar =
           headers:
             obtenerHeaders(),
 
-          body: JSON.stringify({
-
-            nombres:
-              document.getElementById(
-                "editNombre"
-              ).value,
-
-            apellidos:
-              document.getElementById(
-                "editApellido"
-              ).value,
-
-            email:
-              document.getElementById(
-                "editEmail"
-              ).value,
-
-            telefono:
-              document.getElementById(
-                "editTelefono"
-              ).value,
-
-            fecha_vencimiento:
-              document.getElementById(
-                "editVencimiento"
-              ).value,
-
-            nfc_uid:
-              nuevoNFC
-
-
-
-          })
+          body:
+            JSON.stringify(datos)
 
         }
       );

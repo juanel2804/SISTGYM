@@ -643,3 +643,19 @@ body{
     }
 
 }
+.controles-mes {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+}
+
+#mesActual {
+
+    min-width: 150px;
+    text-align: center;
+    font-size: 1rem;
+
+}

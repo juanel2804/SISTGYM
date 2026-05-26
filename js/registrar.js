@@ -52,20 +52,38 @@ function mostrarExito() {
 
 }
 
-function mostrarError(html) {
+function mostrarError(mensaje) {
 
-    document.getElementById(
-        "mensajeErrorRegistro"
-    ).innerHTML = html;
-
-    new bootstrap.Modal(
+    const alerta =
         document.getElementById(
-            "modalErrorRegistro"
-        )
-    ).show();
+            "alertaRegistro"
+        );
+
+    const texto =
+        document.getElementById(
+            "mensajeErrorRegistro"
+        );
+
+    texto.innerText = mensaje;
+
+    alerta.classList.add(
+        "show"
+    );
+
+    clearTimeout(
+        alerta._timer
+    );
+
+    alerta._timer =
+        setTimeout(() => {
+
+            alerta.classList.remove(
+                "show"
+            );
+
+        }, 3500);
 
 }
-
 // =============================
 // LIMPIAR ERRORES
 // =============================
@@ -416,48 +434,54 @@ async function registrarMiembro(e) {
     // VALIDAR EDAD MINIMA
     // =============================
 
-    if (fechaNacimiento) {
+   if (fechaNacimiento) {
 
-        const hoy = new Date();
+    const hoy =
+        new Date();
 
-        const nacimiento = new Date(fechaNacimiento);
+    const nacimiento =
+        new Date(
+            fechaNacimiento + "T00:00:00"
+        );
 
-        let edad =
-            hoy.getFullYear() -
-            nacimiento.getFullYear();
+    let edad =
+        hoy.getFullYear() -
+        nacimiento.getFullYear();
 
-        const mes =
-            hoy.getMonth() -
-            nacimiento.getMonth();
+    const cumpleEsteAnio =
+        (
+            hoy.getMonth() >
+            nacimiento.getMonth()
+        ) ||
+        (
+            hoy.getMonth() ===
+            nacimiento.getMonth() &&
 
-        if (
-            mes < 0 ||
-            (
-                mes === 0 &&
-                hoy.getDate() <
-                nacimiento.getDate()
-            )
-        ) {
+            hoy.getDate() >=
+            nacimiento.getDate()
+        );
 
-            edad--;
+    if (!cumpleEsteAnio) {
 
-        }
-
-        if (edad < 13) {
-
-            errores.push(
-                "Registro rechazado: el usuario debe tener mínimo 13 años"
-            );
-
-            document.getElementById(
-                "fechaNacimiento"
-            ).classList.add(
-                "input-error"
-            );
-
-        }
+        edad--;
 
     }
+
+    if (edad < 13) {
+
+        errores.push(
+            "Debe tener mínimo 13 años"
+        );
+
+        document.getElementById(
+            "fechaNacimiento"
+        ).classList.add(
+            "input-error"
+        );
+
+    }
+
+}
 
     if (
         email &&
@@ -495,24 +519,19 @@ async function registrarMiembro(e) {
 
     }
 
-    // =============================
-    // MOSTRAR ERRORES
-    // =============================
+   /* =================================
+   DETENER SI HAY ERRORES
+================================= */
 
-    if (errores.length > 0) {
+if (errores.length > 0) {
 
-        const htmlErrores =
-            errores
-                .map((e) => `<div>• ${e}</div>`)
-                .join("");
+    mostrarError(
+        errores[0]
+    );
 
-        mostrarError(
-            htmlErrores
-        );
+    return;
 
-        return;
-    }
-
+}
     // =============================
     // DATA
     // =============================
@@ -632,9 +651,24 @@ async function registrarMiembro(e) {
             err
         );
 
-        mostrarError(
-            `<div>• ${err.message}</div>`
-        );
+        if(
+    err.message.includes(
+        "miembros_email_key"
+    )
+){
+
+    mostrarError(
+        "Ese correo ya está registrado"
+    );
+
+}
+else{
+
+    mostrarError(
+        "YA EXISTE EL NFC"
+    );
+
+}
 
     } finally {
 

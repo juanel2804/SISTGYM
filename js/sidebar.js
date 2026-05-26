@@ -19,9 +19,9 @@ async function cargarSidebar() {
                     <img 
                         id="gymLogo"
                         src="${config.logo_url
-    ? `${window.API_URL}${config.logo_url}`
-    : 'img/default-logo.png'
-}"
+                ? `${window.API_URL}${config.logo_url}`
+                : 'img/default-logo.png'
+            }"
                         alt="Logo Gym"
                     >
 
@@ -46,7 +46,7 @@ async function cargarSidebar() {
                     </a>
 
                     <a href="usuarios.html" class="menu-item ${currentPage === "usuarios.html" ? "active" : ""}">
-    🚪 Accesos
+    🔐 Accesos
 </a>
 
                     <a href="pagos.html" class="menu-item ${currentPage === "pagos.html" ? "active" : ""}">
@@ -54,22 +54,23 @@ async function cargarSidebar() {
                     </a>
 
                     <a href="configuracion.html" class="menu-item ${currentPage === "configuracion.html" ? "active" : ""}">
-                        🎨 Configuración
+                        ⚙️ Configuración
                     </a>
 
                 </nav>
 
-                <!-- BOTÓN LOGOUT -->
-                <div class="logout-container">
+<!-- BOTÓN LOGOUT -->
+<div class="logout-container">
 
-                    <button
-                        id="btnLogout"
-                        class="logout-btn"
-                    >
-                        🚪 Cerrar sesión
-                    </button>
+    <button
+        id="btnLogout"
+        class="logout-btn"
+    >
+        
+        <span>Cerrar sesión</span>
+    </button>
 
-                </div>
+</div>
 
             </div>
         `;

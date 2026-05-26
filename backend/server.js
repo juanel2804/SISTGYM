@@ -1374,70 +1374,201 @@ app.post(
   verificarToken,
   verificarRol("admin"),
   async (req, res) => {
-  try {
-    const { miembro_id, tipo } = req.body;
 
-    const tipoPago = await pool.query(
-      "SELECT id, dias, precio FROM tipos_pago WHERE LOWER(nombre) = LOWER($1)",
-      [tipo]
-    );
+    try {
 
-    if (tipoPago.rows.length === 0) {
-      return res.status(400).json({ error: "Tipo de pago no existe" });
+      const {
+        miembro_id,
+        tipo
+      } = req.body;
+
+      // =============================
+      // VALIDAR MEMBRESÍA ACTIVA
+      // =============================
+
+      const miembroResult =
+        await pool.query(
+
+          `
+          SELECT fecha_vencimiento
+          FROM miembros
+          WHERE id = $1
+          `,
+
+          [miembro_id]
+
+        );
+
+      // NO EXISTE
+      if (
+        miembroResult.rows.length === 0
+      ) {
+
+        return res.status(404).json({
+
+          error:
+            "Miembro no existe"
+
+        });
+
+      }
+
+      const miembro =
+        miembroResult.rows[0];
+
+      // FECHA ACTUAL
+      const hoy =
+        new Date();
+
+      hoy.setHours(
+        0, 0, 0, 0
+      );
+
+      // VALIDAR FECHA
+      if (
+        miembro.fecha_vencimiento
+      ) {
+
+        const vencimiento =
+          new Date(
+            miembro.fecha_vencimiento
+          );
+
+        vencimiento.setHours(
+          0, 0, 0, 0
+        );
+
+        // TODAVÍA ACTIVA
+        if (
+          vencimiento >= hoy
+        ) {
+
+          return res.status(400).json({
+
+            error:
+              "El miembro ya tiene una membresía activa"
+
+          });
+
+        }
+
+      }
+
+      // =============================
+      // OBTENER TIPO PAGO
+      // =============================
+
+      const tipoPago =
+        await pool.query(
+
+          `
+          SELECT id, dias, precio
+          FROM tipos_pago
+          WHERE LOWER(nombre) = LOWER($1)
+          `,
+
+          [tipo]
+
+        );
+
+      if (
+        tipoPago.rows.length === 0
+      ) {
+
+        return res.status(400).json({
+
+          error:
+            "Tipo de pago no existe"
+
+        });
+
+      }
+
+      const tipoData =
+        tipoPago.rows[0];
+
+      const dias =
+        tipoData.dias;
+
+      const monto =
+        tipoData.precio;
+
+      // =============================
+      // INSERTAR PAGO
+      // =============================
+
+      await pool.query(
+
+        `
+        INSERT INTO pagos (
+          miembro_id,
+          monto
+        )
+        VALUES (
+          $1,
+          $2
+        )
+        `,
+
+        [
+          miembro_id,
+          monto
+        ]
+
+      );
+
+      // =============================
+      // ACTUALIZAR VENCIMIENTO
+      // =============================
+
+      await pool.query(
+
+        `
+        UPDATE miembros
+        SET fecha_vencimiento =
+          NOW() + INTERVAL '${dias} days'
+        WHERE id = $1
+        `,
+
+        [miembro_id]
+
+      );
+
+      // =============================
+      // RESPUESTA
+      // =============================
+
+      res.json({
+
+        ok: true,
+
+        mensaje:
+          "Pago registrado correctamente",
+
+        monto,
+
+        dias
+
+      });
+
+    } catch (error) {
+
+      console.error(
+        "ERROR EN /pagos:",
+        error
+      );
+
+      res.status(500).json({
+
+        error:
+          error.message
+
+      });
+
     }
 
-    const tipoData = tipoPago.rows[0];
-
-    const tipo_id = tipoData.id;
-    const dias = tipoData.dias;
-    const monto = tipoData.precio;
-
-    // Insertar pago
-    await pool.query(
-      `INSERT INTO pagos (miembro_id, monto)
-       VALUES ($1, $2)`,
-      [miembro_id, monto]
-    );
-
-    // Obtener miembro
-    const result = await pool.query(
-      "SELECT fecha_vencimiento FROM miembros WHERE id = $1",
-      [miembro_id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Miembro no existe" });
-    }
-
-    let nuevaFecha;
-
-    if (
-      !result.rows[0].fecha_vencimiento ||
-      new Date(result.rows[0].fecha_vencimiento) < new Date()
-    ) {
-      nuevaFecha = `NOW() + INTERVAL '${dias} days'`;
-    } else {
-      nuevaFecha = `fecha_vencimiento + INTERVAL '${dias} days'`;
-    }
-
-    await pool.query(`
-      UPDATE miembros
-      SET fecha_vencimiento = ${nuevaFecha}
-      WHERE id = $1
-    `, [miembro_id]);
-
-    res.json({
-      ok: true,
-      mensaje: "Pago registrado correctamente",
-      monto,
-      dias
-    });
-
-  } catch (error) {
-    console.error("ERROR EN /pagos:", error.message);
-    res.status(500).json({ error: error.message });
   }
-});
+);
 
 // =============================
 // 📊 DASHBOARD

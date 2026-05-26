@@ -503,7 +503,28 @@ document.getElementById(
             return;
 
         }
+// =============================
+// ✅ VALIDAR MEMBRESÍA ACTIVA
+// =============================
 
+if (
+    miembroSeleccionado.estado ===
+    "Activo"
+) {
+
+    mostrarModalPago(
+
+        "Pago no permitido",
+
+        "Este miembro ya tiene una membresía activa.",
+
+        true
+
+    );
+
+    return;
+
+}
         console.log(
             "ENVIANDO:",
             {

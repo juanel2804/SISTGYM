@@ -39,9 +39,9 @@ btnLogin.addEventListener(
             ) {
 
                 showAlert(
-    "Completa todos los campos",
-    "warning"
-);
+                    "Completa todos los campos",
+                    "warning"
+                );
 
                 return;
 
@@ -54,7 +54,7 @@ btnLogin.addEventListener(
             const res =
                 await fetch(
 
-                    "http://localhost:3000/login-miembro",
+                   "http://10.42.71.242:3000/login-miembro",
 
                     {
 
@@ -88,47 +88,47 @@ btnLogin.addEventListener(
             if (!res.ok) {
 
                 showAlert(
-    data.error ||
-    "Error login",
-    "error"
-);
+                    data.error ||
+                    "Error login",
+                    "error"
+                );
 
                 return;
 
             }
             // =============================
-// GUARDAR SESIÓN
-// =============================
+            // GUARDAR SESIÓN
+            // =============================
 
-localStorage.setItem(
-    "miembro_logueado",
-    "true"
-);
-localStorage.setItem(
-    "miembro_id",
-    data.miembro.id
-);
-localStorage.setItem(
-    "miembro",
-    JSON.stringify(
-        data.miembro
-    )
-);
+            localStorage.setItem(
+                "miembro_logueado",
+                "true"
+            );
+            localStorage.setItem(
+                "miembro_id",
+                data.miembro.id
+            );
+            localStorage.setItem(
+                "miembro",
+                JSON.stringify(
+                    data.miembro
+                )
+            );
 
-            
+
 
             // =============================
             // REDIRECCIÓN
             // =============================
 
-            
 
-setTimeout(() => {
 
-    window.location.href =
-        "panel_usuario.html";
+            setTimeout(() => {
 
-}, 1800);
+                window.location.href =
+                    "panel_usuario.html";
+
+            }, 1800);
 
         } catch (error) {
 
@@ -138,9 +138,9 @@ setTimeout(() => {
             );
 
             showAlert(
-    "Error conexión servidor",
-    "error"
-);
+                "Error conexión servidor",
+                "error"
+            );
 
         }
 

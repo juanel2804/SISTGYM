@@ -1,9 +1,78 @@
-const token =
-    localStorage.getItem("token");
-// cambia a tu URL de Render si ya lo subiste
+
+const token = localStorage.getItem("token");
+
+if (!token) {
+
+    window.location.href = "../index.html";
+
+}
+
 
 let grafica = null;
 let modoGrafica = "ingresos";
+let fechaGrafica = new Date();
+function generarGraficaMensual(data) {
+
+    const conteo = {};
+
+    const año =
+        fechaGrafica.getFullYear();
+
+    const mes =
+        fechaGrafica.getMonth();
+
+    const diasEnMes =
+        new Date(año, mes + 1, 0)
+            .getDate();
+
+    // CREAR TODOS LOS DÍAS
+    for (let i = 1; i <= diasEnMes; i++) {
+
+        const dia =
+            String(i).padStart(2, "0");
+
+        conteo[dia] = 0;
+
+    }
+
+    // CONTAR ACCESOS
+    data.forEach(a => {
+
+        if (!a.fecha) return;
+
+        const fecha =
+            new Date(a.fecha);
+
+        const añoData =
+            fecha.getFullYear();
+
+        const mesData =
+            fecha.getMonth();
+
+        // SOLO DEL MES ACTUAL
+        if (
+            añoData === año &&
+            mesData === mes
+        ) {
+
+            const dia =
+                String(fecha.getDate())
+                    .padStart(2, "0");
+
+            conteo[dia]++;
+
+        }
+
+    });
+
+    return {
+
+        labels: Object.keys(conteo),
+        valores: Object.values(conteo)
+
+    };
+
+}
 // ==============================
 // CARGAR DATOS DEL DASHBOARD
 // ==============================
@@ -117,29 +186,17 @@ async function cargarGrafica() {
         }
 
         // =========================
-        // ACCESOS POR DÍA
-        // =========================
-        if (modoGrafica === "entradas") {
+// ENTRADAS MENSUALES
+// =========================
+if (modoGrafica === "entradas") {
 
-            const conteo = {};
+    const resultado =
+        generarGraficaMensual(data);
 
-            data.forEach(a => {
+    labels = resultado.labels;
+    valores = resultado.valores;
 
-                if (!a.fecha) return;
-
-                const fecha = new Date(a.fecha);
-
-                const dia =
-                    String(fecha.getDate()).padStart(2, "0");
-
-                conteo[dia] = (conteo[dia] || 0) + 1;
-
-            });
-
-            labels = Object.keys(conteo);
-            valores = Object.values(conteo);
-
-        }
+}
 
         // =========================
         // TÍTULO
@@ -430,4 +487,49 @@ document.getElementById("btnEntradas")
     cargarGrafica();
 
 });
+document.getElementById("btnIngresos")
+    .classList.remove("btn-primary");
+
+    cargarGrafica();
+
 });
+
+// ==============================
+// MES ANTERIOR
+// ==============================
+document
+.getElementById("mesAnterior")
+.addEventListener("click", () => {
+
+    fechaGrafica.setMonth(
+        fechaGrafica.getMonth() - 1
+    );
+
+    actualizarMes();
+
+    cargarGrafica();
+
+});
+
+// ==============================
+// MES SIGUIENTE
+// ==============================
+document
+.getElementById("mesSiguiente")
+.addEventListener("click", () => {
+
+    fechaGrafica.setMonth(
+        fechaGrafica.getMonth() + 1
+    );
+
+    actualizarMes();
+
+    cargarGrafica();
+
+});
+
+// ==============================
+// INICIALIZAR MES
+// ==============================
+actualizarMes();
+
