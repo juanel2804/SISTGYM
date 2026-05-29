@@ -6,6 +6,7 @@ console.log("Pantalla biométrica cargada");
 
 let escaneoActivo = false;
 let nfcUID = null;
+let timerOcultar = null;
 
 // =============================
 // INICIO
@@ -334,7 +335,7 @@ async function validarNFC(
 
     const res =
         await fetch(
-            "http://localhost:3000/acceso-nfc",
+            `${window.API_URL}/acceso-nfc`,
             {
 
                 method: "POST",
@@ -366,7 +367,7 @@ async function validarAcceso(
 
     const res =
         await fetch(
-            "http://localhost:3000/acceso-biometrico",
+            `${window.API_URL}/acceso-biometrico`,
             {
 
                 method: "POST",
@@ -441,7 +442,7 @@ if (
     ) {
 
         foto.src =
-            `http://localhost:3000${miembro.avatar}`;
+    `${window.API_URL}${miembro.avatar}`;
 
     }
 
@@ -554,8 +555,42 @@ document.getElementById(
             "❌ MEMBRESÍA VENCIDA"
         );
     }
-}
+    if (
+    miembro.estado === "Activo"
+) {
 
+    estado.classList.add(
+        "estado-activo"
+    );
+
+    actualizarEstado(
+        "✅ ACCESO AUTORIZADO"
+    );
+
+} else {
+
+    estado.classList.add(
+        "estado-vencido"
+    );
+
+    actualizarEstado(
+        "❌ MEMBRESÍA VENCIDA"
+    );
+}
+}
+// =============================
+// OCULTAR DESPUÉS DE 10 SEGUNDOS
+// =============================
+
+setTimeout(() => {
+
+    ocultarMiembro();
+
+    actualizarEstado(
+        "Esperando tarjeta NFC..."
+    );
+
+}, 10000);
 // =============================
 // OCULTAR MIEMBRO
 // =============================

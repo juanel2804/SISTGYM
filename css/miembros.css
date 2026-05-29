@@ -692,3 +692,49 @@ body{
     }
 
 }
+#btnCancelarPago{
+
+    background: rgba(255, 59, 92, .08);
+
+    border: 1px solid rgba(255, 59, 92, .25);
+
+    color: #ff4d6d;
+
+    border-radius: 12px;
+
+    padding: 10px 18px;
+
+    font-size: .85rem;
+
+    font-weight: 600;
+
+    letter-spacing: .5px;
+
+    transition: .25s ease;
+
+    backdrop-filter: blur(10px);
+
+    cursor: pointer;
+
+    min-width: 220px;
+
+}
+
+#btnCancelarPago:hover{
+
+    background: rgba(255, 59, 92, .15);
+
+    border-color: #ff4d6d;
+
+    box-shadow:
+        0 0 15px rgba(255, 59, 92, .25);
+
+    transform: translateY(-2px);
+
+}
+
+#btnCancelarPago:active{
+
+    transform: scale(.98);
+
+}

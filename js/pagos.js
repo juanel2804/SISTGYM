@@ -704,45 +704,51 @@ function mostrarModalPago(
             "iconoPago"
         );
 
+    // =============================
     // ERROR
+    // =============================
+
     if (error) {
 
-        icono.innerHTML = "✕";
+        icono.innerHTML = `
 
-        icono.style.background =
-            "rgba(220,53,69,0.12)";
+            <div class="icono-cyber error">
+                ✕
+            </div>
 
-        icono.style.color =
-            "var(--color-error)";
-
-        icono.style.border =
-            "2px solid var(--color-error)";
+        `;
 
     }
 
-    // ÉXITO
+    // =============================
+    // EXITO
+    // =============================
+
     else {
 
-        icono.innerHTML = "✓";
+        icono.innerHTML = `
 
-        icono.style.background =
-            "rgba(25,135,84,0.15)";
+            <div class="icono-cyber success">
+                ✓
+            </div>
 
-        icono.style.color =
-            "var(--color-exito)";
-
-        icono.style.border =
-            "2px solid var(--color-exito)";
+        `;
 
     }
 
-    new bootstrap.Modal(
+    // =============================
+    // ABRIR MODAL
+    // =============================
+
+    const modal = new bootstrap.Modal(
 
         document.getElementById(
             "modalPago"
         )
 
-    ).show();
+    );
+
+    modal.show();
 
 }
 // =============================

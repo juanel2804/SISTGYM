@@ -3,6 +3,7 @@ console.log("JS cargado");
 
 let miembroAEliminar = null;
 let nuevoNFC = null;
+let cancelarPago = false;
 
 // =============================
 // TOKEN Y HEADERS
@@ -165,9 +166,9 @@ async function cargarMiembros() {
         ".btn-editar"
       ).addEventListener(
         "click",
-        
+
         () => abrirEditar(m.id)
-        
+
       );
 
       tr.querySelector(
@@ -249,17 +250,18 @@ async function abrirEditar(id) {
       "editNFC"
     ).value = m.nfc_uid || "Sin NFC";
 
-
     document.getElementById(
-      "editVencimiento"
-    ).value =
+  "btnCancelarPago"
+).onclick = () => {
 
-      m.fecha_vencimiento
+  cancelarPago = true;
 
-        ? m.fecha_vencimiento
-          .split("T")[0]
+  document.getElementById(
+    "btnCancelarPago"
+  ).innerText =
+    "✓ Pago será cancelado al guardar";
 
-        : "";
+};
 
     new bootstrap.Modal(
 
@@ -324,6 +326,18 @@ window.confirmarGuardar =
         document.getElementById(
           "editId"
         ).value;
+      if (cancelarPago) {
+
+  await fetch(
+    `${window.API_URL}/miembros/${id}/ultimo-pago`,
+    {
+      method: "DELETE",
+      headers: obtenerHeaders()
+    }
+  );
+
+  cancelarPago = false;
+}
 
       // DATOS BASE
       const datos = {
@@ -348,10 +362,7 @@ window.confirmarGuardar =
             "editTelefono"
           ).value,
 
-        fecha_vencimiento:
-          document.getElementById(
-            "editVencimiento"
-          ).value
+
 
       };
 
@@ -579,6 +590,21 @@ function mostrarExito(
 
 }
 
+function mostrarError(
+  mensaje
+) {
+
+  document.getElementById(
+    "mensajeError"
+  ).innerText = mensaje;
+
+  new bootstrap.Modal(
+    document.getElementById(
+      "modalError"
+    )
+  ).show();
+
+}
 /* ============================= */
 /* UTILIDAD */
 /* ============================= */
@@ -882,15 +908,14 @@ function iniciarLectorNFCEditar() {
                 "ERROR NFC:",
                 err
               );
-              // DETENER ESCANEO
+
               esperandoNuevoNFC = false;
 
-              // LIMPIAR INPUT
               input.value = "";
 
               cerrarModalNFC();
 
-              mostrarExito(
+              mostrarError(
                 err.message
               );
 

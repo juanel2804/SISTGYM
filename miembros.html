@@ -202,6 +202,7 @@
                         </label>
 
                         <input type="text" id="editNFC" class="form-control shadow-none" readonly>
+
                         <!-- INPUT OCULTO NFC -->
                         <input type="text" id="nfcInputEditar" autocomplete="off" style="
         position: fixed;
@@ -216,27 +217,32 @@
 
 
 
-                    <!-- VENCIMIENTO -->
-                    <div class="campo">
 
-                        <label>
-                            Fecha de vencimiento
-                        </label>
-
-                        <input type="date" id="editVencimiento" class="form-control shadow-none">
-
-                    </div>
 
                 </div>
 
                 <!-- FOOTER -->
                 <div class="modal-footer">
+                    
+                     <button
+        type="button"
+        id="btnCancelarPago"
+        class="btn-cancelar-pago">
 
+        <i class="bi bi-trash"></i>
+        Cancelar último pago
+
+    </button>
+
+</div>
                     <button class="btn btn-success btn-guardar w-100" onclick="abrirConfirmacion()">
                         Guardar cambios
                     </button>
 
                 </div>
+                <div class="acciones-secundarias">
+
+   
 
             </div>
 
@@ -370,7 +376,36 @@
         </div>
 
     </div>
+    <!-- MODAL ERROR -->
+    <div class="modal fade" id="modalError" tabindex="-1" aria-hidden="true">
 
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content modal-dark modal-exito text-center">
+
+                <div class="modal-body">
+
+                    <div class="error-container">
+
+                        <div class="error-circle">
+                            ✕
+                        </div>
+
+                    </div>
+
+                    <h4 id="mensajeError" class="titulo-exito"></h4>
+
+                    <button class="btn btn-danger btn-exito" data-bs-dismiss="modal">
+                        Aceptar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
     <!-- ============================= -->
     <!-- MODAL CONFIRMAR -->
     <!-- ============================= -->
@@ -465,7 +500,7 @@
     <!-- GLOW -->
     <!-- ============================= -->
     <div class="bg-glow"></div>
-<script src="js/config.js" defer></script>
+    <script src="js/config.js" defer></script>
     <!-- Bootstrap -->
     <script src="js/bootstrap.bundle.min.js" defer></script>
 

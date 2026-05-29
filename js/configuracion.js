@@ -352,22 +352,27 @@ async function guardarConfiguracion() {
     // ==========================
     const data = {
 
-      nombre_gym:
-        document.getElementById(
-          "nombreGym"
-        ).value,
+  nombre_gym:
+    document.getElementById(
+      "nombreGym"
+    ).value,
 
-      logo_url:
-    logoUrl || undefined,
+  tema_id:
+    parseInt(
+      document.getElementById(
+        "temaSelect"
+      ).value
+    )
 
-      tema_id:
-        parseInt(
-          document.getElementById(
-            "temaSelect"
-          ).value
-        )
+};
 
-    };
+// SOLO SI SUBIERON LOGO
+if (logoUrl) {
+
+  data.logo_url =
+    logoUrl;
+
+}
 
     const res =
       await fetch(

@@ -54,7 +54,7 @@ btnLogin.addEventListener(
             const res =
                 await fetch(
 
-                   "http://10.42.71.242:3000/login-miembro",
+                   "http://10.207.45.242:3000/login-miembro",
 
                     {
 

@@ -84,7 +84,10 @@ const fechaEntrada =
         "es-MX",
         {
             timeZone:
-                "America/Mexico_City"
+                "America/Mexico_City",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
         }
     );
 
@@ -162,9 +165,17 @@ function formatearFecha(fecha) {
 
     }
 
-    return new Date(
-        fecha
-    ).toLocaleDateString();
+    return new Date(fecha)
+        .toLocaleDateString(
+            "es-MX",
+            {
+                timeZone:
+                    "America/Mexico_City",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }
+        );
 
 }
 

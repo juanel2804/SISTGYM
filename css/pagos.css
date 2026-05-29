@@ -532,3 +532,203 @@ h2::after {
         min-height: 60px;
     }
 }
+/* =========================================
+   MODAL CYBER PREMIUM
+========================================= */
+
+.modal-content{
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(7,12,30,.97),
+            rgba(12,20,45,.97)
+        ) !important;
+
+    border:
+        1px solid rgba(0,210,255,.15);
+
+    border-radius:
+        28px;
+
+    overflow: hidden;
+
+    backdrop-filter:
+        blur(20px);
+
+    box-shadow:
+        0 0 40px rgba(0,210,255,.15);
+
+    color: white;
+}
+
+/* BODY */
+
+.modal-body{
+
+    padding:
+        45px 35px;
+}
+
+/* TITULO */
+
+#tituloPago{
+
+    font-size: 2rem;
+
+    font-weight: 800;
+
+    text-align: center;
+
+    margin-top: 18px;
+
+    color: white;
+}
+
+/* TEXTO */
+
+#mensajePago{
+
+    text-align: center;
+
+    color:
+        rgba(255,255,255,.72);
+
+    font-size: 1rem;
+
+    line-height: 1.8;
+
+    margin-top: 18px;
+}
+
+/* ICONO */
+
+#iconoPago{
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ICONO CYBER */
+
+.icono-cyber{
+
+    width: 100px;
+    height: 100px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 42px;
+
+    font-weight: 900;
+
+    position: relative;
+
+    animation:
+        pulseCyber 2s infinite;
+}
+
+/* SUCCESS */
+
+.icono-cyber.success{
+
+    color: #00ff99;
+
+    border:
+        2px solid #00ff99;
+
+    background:
+        rgba(0,255,153,.08);
+
+    box-shadow:
+        0 0 25px rgba(0,255,153,.35);
+}
+
+/* ERROR */
+
+.icono-cyber.error{
+
+    color: #ff3b6b;
+
+    border:
+        2px solid #ff3b6b;
+
+    background:
+        rgba(255,59,107,.08);
+
+    box-shadow:
+        0 0 25px rgba(255,59,107,.35);
+}
+
+/* BOTON */
+
+.btn-ok{
+
+    width: 100%;
+
+    border: none;
+
+    border-radius: 16px;
+
+    padding: 14px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #00d2ff,
+            #3a7bff
+        );
+
+    transition: .3s;
+}
+
+/* HOVER */
+
+.btn-ok:hover{
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 0 25px rgba(0,210,255,.45);
+}
+
+/* ANIMACION */
+
+@keyframes pulseCyber{
+
+    0%{
+
+        transform: scale(1);
+
+    }
+
+    50%{
+
+        transform: scale(1.06);
+
+    }
+
+    100%{
+
+        transform: scale(1);
+
+    }
+
+}
+
+/* TAMAÑO */
+
+.modal-dialog{
+
+    max-width: 500px;
+}

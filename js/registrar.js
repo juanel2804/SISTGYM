@@ -483,22 +483,38 @@ async function registrarMiembro(e) {
 
 }
 
-    if (
-        email &&
-        !esEmailValido(email)
-    ) {
+    // =============================
+// VALIDAR CORREO OBLIGATORIO
+// =============================
 
-        errores.push(
-            "Correo electrónico inválido"
-        );
+if (!email) {
 
-        document.getElementById(
-            "correo"
-        ).classList.add(
-            "input-error"
-        );
+    errores.push(
+        "El correo es obligatorio"
+    );
 
-    }
+    document.getElementById(
+        "correo"
+    ).classList.add(
+        "input-error"
+    );
+
+}
+else if (
+    !esEmailValido(email)
+) {
+
+    errores.push(
+        "Correo electrónico inválido"
+    );
+
+    document.getElementById(
+        "correo"
+    ).classList.add(
+        "input-error"
+    );
+
+}
 
     if (
         telefono &&
@@ -532,6 +548,8 @@ if (errores.length > 0) {
     return;
 
 }
+
+    
     // =============================
     // DATA
     // =============================
@@ -546,7 +564,7 @@ if (errores.length > 0) {
             apellidoM,
 
         email:
-            email || null,
+            email,
 
         telefono:
             telefono || null,
